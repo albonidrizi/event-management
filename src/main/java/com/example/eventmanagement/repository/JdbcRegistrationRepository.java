@@ -1,0 +1,179 @@
+package com.example.eventmanagement.repository;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+import com.example.eventmanagement.config.DatabaseConfig;
+import com.example.eventmanagement.dto.RegistrationResponse;
+import com.example.eventmanagement.exception.DatabaseException;
+import com.example.eventmanagement.model.EventRegistration;
+
+public class JdbcRegistrationRepository implements RegistrationRepository {
+
+    private static final String REGISTRATION_SELECT = "SELECT r.id, r.event_id, r.participant_id, r.status, r.created_at, r.updated_at, "
+            + "e.title AS event_title, p.full_name AS participant_name, p.email AS participant_email "
+            + "FROM event_registration r JOIN `event` e ON r.event_id = e.id JOIN participant p ON r.participant_id = p.id ";
+
+    @Override
+    public List<RegistrationResponse> findAll() {
+        String sql = REGISTRATION_SELECT + "ORDER BY r.created_at DESC";
+        try (Connection connection = DatabaseConfig.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql);
+             ResultSet resultSet = statement.executeQuery()) {
+            List<RegistrationResponse> registrations = new ArrayList<>();
+            while (resultSet.next()) {
+                registrations.add(JdbcMapper.mapRegistrationResponse(resultSet));
+            }
+            return registrations;
+        } catch (SQLException e) {
+            throw new DatabaseException("Could not load registrations", e);
+        }
+    }
+
+    @Override
+    public Optional<RegistrationResponse> findResponseById(Long id) {
+        String sql = REGISTRATION_SELECT + "WHERE r.id = ?";
+        try (Connection connection = DatabaseConfig.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setLong(1, id);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                return resultSet.next() ? Optional.of(JdbcMapper.mapRegistrationResponse(resultSet)) : Optional.empty();
+            }
+        } catch (SQLException e) {
+            throw new DatabaseException("Could not load registration", e);
+        }
+    }
+
+    @Override
+    public Optional<EventRegistration> findById(Connection connection, Long id) {
+        String sql = "SELECT id, event_id, participant_id, status, created_at, updated_at FROM event_registration WHERE id = ?";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setLong(1, id);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                return resultSet.next() ? Optional.of(JdbcMapper.mapRegistration(resultSet)) : Optional.empty();
+            }
+        } catch (SQLException e) {
+            throw new DatabaseException("Could not load registration", e);
+        }
+    }
+
+    @Override
+    public Optional<EventRegistration> findByEventAndParticipant(Connection connection, Long eventId, Long participantId) {
+        String sql = "SELECT id, event_id, participant_id, status, created_at, updated_at FROM event_registration "
+                + "WHERE event_id = ? AND participant_id = ?";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setLong(1, eventId);
+            statement.setLong(2, participantId);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                return resultSet.next() ? Optional.of(JdbcMapper.mapRegistration(resultSet)) : Optional.empty();
+            }
+        } catch (SQLException e) {
+            throw new DatabaseException("Could not load registration by event and participant", e);
+        }
+    }
+
+    @Override
+    public Long countActiveRegistrations(Connection connection, Long eventId) {
+        String sql = "SELECT COUNT(*) FROM event_registration WHERE event_id = ? AND status = 'REGISTERED'";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setLong(1, eventId);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                resultSet.next();
+                return resultSet.getLong(1);
+            }
+        } catch (SQLException e) {
+            throw new DatabaseException("Could not count registrations", e);
+        }
+    }
+
+    @Override
+    public EventRegistration save(Connection connection, EventRegistration registration) {
+        String sql = "INSERT INTO event_registration (event_id, participant_id, status, created_at, updated_at) VALUES (?, ?, ?, ?, NULL)";
+        try (PreparedStatement statement = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            registration.setCreatedAt(LocalDateTime.now());
+            statement.setLong(1, registration.getEventId());
+            statement.setLong(2, registration.getParticipantId());
+            statement.setString(3, registration.getStatus().name());
+            statement.setTimestamp(4, JdbcMapper.toTimestamp(registration.getCreatedAt()));
+            statement.executeUpdate();
+            try (ResultSet keys = statement.getGeneratedKeys()) {
+                if (keys.next()) {
+                    registration.setId(keys.getLong(1));
+                }
+            }
+            return registration;
+        } catch (SQLException e) {
+            throw new DatabaseException("Could not save registration", e);
+        }
+    }
+
+    @Override
+    public EventRegistration save(EventRegistration registration) {
+        try (Connection connection = DatabaseConfig.getConnection()) {
+            return save(connection, registration);
+        } catch (SQLException e) {
+            throw new DatabaseException("Could not save registration", e);
+        }
+    }
+
+    @Override
+    public EventRegistration updateStatus(Connection connection, Long id, String status) {
+        String sql = "UPDATE event_registration SET status = ?, updated_at = ? WHERE id = ?";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            EventRegistration registration = findById(connection, id).orElse(null);
+            if (registration == null) {
+                return null;
+            }
+            LocalDateTime now = LocalDateTime.now();
+            statement.setString(1, status);
+            statement.setTimestamp(2, JdbcMapper.toTimestamp(now));
+            statement.setLong(3, id);
+            statement.executeUpdate();
+            registration.setStatus(com.example.eventmanagement.model.RegistrationStatus.valueOf(status));
+            registration.setUpdatedAt(now);
+            return registration;
+        } catch (SQLException e) {
+            throw new DatabaseException("Could not update registration status", e);
+        }
+    }
+
+    @Override
+    public EventRegistration update(Long id, EventRegistration registration) {
+        String sql = "UPDATE event_registration SET event_id = ?, participant_id = ?, status = ?, updated_at = ? WHERE id = ?";
+        try (Connection connection = DatabaseConfig.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            registration.setUpdatedAt(LocalDateTime.now());
+            statement.setLong(1, registration.getEventId());
+            statement.setLong(2, registration.getParticipantId());
+            statement.setString(3, registration.getStatus().name());
+            statement.setTimestamp(4, JdbcMapper.toTimestamp(registration.getUpdatedAt()));
+            statement.setLong(5, id);
+            if (statement.executeUpdate() == 0) {
+                return null;
+            }
+            registration.setId(id);
+            return registration;
+        } catch (SQLException e) {
+            throw new DatabaseException("Could not update registration", e);
+        }
+    }
+
+    @Override
+    public boolean deleteById(Long id) {
+        String sql = "DELETE FROM event_registration WHERE id = ?";
+        try (Connection connection = DatabaseConfig.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setLong(1, id);
+            return statement.executeUpdate() > 0;
+        } catch (SQLException e) {
+            throw new DatabaseException("Could not delete registration", e);
+        }
+    }
+}
