@@ -1,0 +1,125 @@
+### Health check
+GET http://localhost:8081/event-management-api/api/events/health
+Accept: application/json
+
+### Create category
+POST http://localhost:8081/event-management-api/api/event-categories
+Content-Type: application/json
+Accept: application/json
+
+{
+  "name": "Technology"
+}
+
+### Get categories
+GET http://localhost:8081/event-management-api/api/event-categories
+Accept: application/json
+
+### Create event
+POST http://localhost:8081/event-management-api/api/events
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Java Backend Workshop",
+  "description": "JAX-RS, JDBC, MySQL and layered architecture.",
+  "categoryId": 1,
+  "eventDate": "2026-08-15T10:00:00",
+  "capacity": 40,
+  "status": "ACTIVE"
+}
+
+### Get all events
+GET http://localhost:8081/event-management-api/api/events
+Accept: application/json
+
+### Filter events by status
+GET http://localhost:8081/event-management-api/api/events?status=ACTIVE
+Accept: application/json
+
+### Get event by id
+GET http://localhost:8081/event-management-api/api/events/1
+Accept: application/json
+
+### Update event
+PUT http://localhost:8081/event-management-api/api/events/1
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Advanced Java Backend Workshop",
+  "description": "Updated event details.",
+  "categoryId": 1,
+  "eventDate": "2026-08-15T11:00:00",
+  "capacity": 50,
+  "status": "ACTIVE"
+}
+
+### Create participant
+POST http://localhost:8081/event-management-api/api/participants
+Content-Type: application/json
+Accept: application/json
+
+{
+  "fullName": "Arta Krasniqi",
+  "email": "arta@example.com",
+  "phone": "+38970111222"
+}
+
+### Get participants
+GET http://localhost:8081/event-management-api/api/participants
+Accept: application/json
+
+### Register participant for event
+POST http://localhost:8081/event-management-api/api/events/1/register
+Content-Type: application/json
+Accept: application/json
+
+{
+  "participantId": 1
+}
+
+### Get registrations
+GET http://localhost:8081/event-management-api/api/registrations
+Accept: application/json
+
+### Check in registration
+POST http://localhost:8081/event-management-api/api/registrations/1/check-in
+Accept: application/json
+
+### Event participants JOIN endpoint
+GET http://localhost:8081/event-management-api/api/events/1/participants
+Accept: application/json
+
+### Available events with remaining capacity
+GET http://localhost:8081/event-management-api/api/events/available
+Accept: application/json
+
+### Registration summary aggregation endpoint
+GET http://localhost:8081/event-management-api/api/events/1/registration-summary
+Accept: application/json
+
+### Cancel participant registration
+POST http://localhost:8081/event-management-api/api/events/1/cancel-registration
+Content-Type: application/json
+Accept: application/json
+
+{
+  "participantId": 1
+}
+
+### Delete registration
+DELETE http://localhost:8081/event-management-api/api/registrations/1
+Accept: application/json
+
+### Delete participant
+DELETE http://localhost:8081/event-management-api/api/participants/1
+Accept: application/json
+
+### Delete event
+DELETE http://localhost:8081/event-management-api/api/events/1
+Accept: application/json
+
+### Delete category
+DELETE http://localhost:8081/event-management-api/api/event-categories/1
+Accept: application/json
