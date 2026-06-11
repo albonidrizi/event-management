@@ -78,6 +78,7 @@ src/main/resources/seed-data.sql
 ```
 
 The schema includes primary keys, foreign keys, unique constraints, indexes, soft delete flags, and audit columns.
+It also includes extension tables for registration status history and audit logs.
 
 ## Build
 
@@ -213,12 +214,25 @@ DELETE /api/registrations/{id}
 
 ```text
 POST /api/events/{id}/register
+POST /api/events/{id}/register-bulk
 POST /api/events/{id}/cancel-registration
 POST /api/registrations/{id}/check-in
+GET  /api/registrations/{id}/status-history
 GET  /api/events/{id}/participants
+GET  /api/events/{id}/participants/export
 GET  /api/events/available
+GET  /api/events/search?search=java&page=1&size=10
 GET  /api/events/{id}/registration-summary
+GET  /api/audit-logs
 ```
+
+### Extensions Added
+
+- Status history: `registration_status_history` stores old and new registration statuses.
+- Pagination and search: `GET /api/events/search` supports `search`, `status`, `categoryId`, `page`, and `size`.
+- Audit table: `audit_log` records registration actions such as register, bulk register, cancel, and check-in.
+- CSV export: `GET /api/events/{id}/participants/export` returns participants as `text/csv`.
+- Bulk operation: `POST /api/events/{id}/register-bulk` registers multiple participants in one transaction.
 
 ## Business Endpoint Design
 

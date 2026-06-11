@@ -37,6 +37,10 @@ Accept: application/json
 GET http://localhost:8081/event-management-api/api/events?status=ACTIVE
 Accept: application/json
 
+### Search events with pagination
+GET http://localhost:8081/event-management-api/api/events/search?search=java&page=1&size=10
+Accept: application/json
+
 ### Get event by id
 GET http://localhost:8081/event-management-api/api/events/1
 Accept: application/json
@@ -79,6 +83,15 @@ Accept: application/json
   "participantId": 1
 }
 
+### Bulk register participants for event
+POST http://localhost:8081/event-management-api/api/events/1/register-bulk
+Content-Type: application/json
+Accept: application/json
+
+{
+  "participantIds": [1, 2]
+}
+
 ### Get registrations
 GET http://localhost:8081/event-management-api/api/registrations
 Accept: application/json
@@ -87,9 +100,17 @@ Accept: application/json
 POST http://localhost:8081/event-management-api/api/registrations/1/check-in
 Accept: application/json
 
+### Registration status history
+GET http://localhost:8081/event-management-api/api/registrations/1/status-history
+Accept: application/json
+
 ### Event participants JOIN endpoint
 GET http://localhost:8081/event-management-api/api/events/1/participants
 Accept: application/json
+
+### Export event participants as CSV
+GET http://localhost:8081/event-management-api/api/events/1/participants/export
+Accept: text/csv
 
 ### Available events with remaining capacity
 GET http://localhost:8081/event-management-api/api/events/available
@@ -97,6 +118,10 @@ Accept: application/json
 
 ### Registration summary aggregation endpoint
 GET http://localhost:8081/event-management-api/api/events/1/registration-summary
+Accept: application/json
+
+### Audit logs
+GET http://localhost:8081/event-management-api/api/audit-logs
 Accept: application/json
 
 ### Cancel participant registration
