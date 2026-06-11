@@ -11,9 +11,11 @@ import java.util.List;
 import java.util.Optional;
 
 import com.example.eventmanagement.config.DatabaseConfig;
-import com.example.eventmanagement.dto.RegistrationResponse;
+import com.example.eventmanagement.dto.response.RegistrationResponse;
+import com.example.eventmanagement.dto.response.xxRegistrationStatusHistoryResponse;
 import com.example.eventmanagement.exception.DatabaseException;
 import com.example.eventmanagement.model.EventRegistration;
+import com.example.eventmanagement.repository.Interface.RegistrationRepository;
 
 public class JdbcRegistrationRepository implements RegistrationRepository {
 
@@ -42,6 +44,19 @@ public class JdbcRegistrationRepository implements RegistrationRepository {
         String sql = REGISTRATION_SELECT + "WHERE r.id = ?";
         try (Connection connection = DatabaseConfig.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setLong(1, id);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                return resultSet.next() ? Optional.of(JdbcMapper.mapRegistrationResponse(resultSet)) : Optional.empty();
+            }
+        } catch (SQLException e) {
+            throw new DatabaseException("Could not load registration", e);
+        }
+    }
+
+    @Override
+    public Optional<RegistrationResponse> findResponseById(Connection connection, Long id) {
+        String sql = REGISTRATION_SELECT + "WHERE r.id = ?";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setLong(1, id);
             try (ResultSet resultSet = statement.executeQuery()) {
                 return resultSet.next() ? Optional.of(JdbcMapper.mapRegistrationResponse(resultSet)) : Optional.empty();
@@ -101,7 +116,7 @@ public class JdbcRegistrationRepository implements RegistrationRepository {
             statement.setLong(1, registration.getEventId());
             statement.setLong(2, registration.getParticipantId());
             statement.setString(3, registration.getStatus().name());
-            statement.setTimestamp(4, JdbcMapper.toTimestamp(registration.getCreatedAt()));
+            statement.setTimestamp(4, JdbcMapper.timestamp(registration.getCreatedAt()));
             statement.executeUpdate();
             try (ResultSet keys = statement.getGeneratedKeys()) {
                 if (keys.next()) {
@@ -131,9 +146,10 @@ public class JdbcRegistrationRepository implements RegistrationRepository {
             if (registration == null) {
                 return null;
             }
+
             LocalDateTime now = LocalDateTime.now();
             statement.setString(1, status);
-            statement.setTimestamp(2, JdbcMapper.toTimestamp(now));
+            statement.setTimestamp(2, JdbcMapper.timestamp(now));
             statement.setLong(3, id);
             statement.executeUpdate();
             registration.setStatus(com.example.eventmanagement.model.RegistrationStatus.valueOf(status));
@@ -153,7 +169,7 @@ public class JdbcRegistrationRepository implements RegistrationRepository {
             statement.setLong(1, registration.getEventId());
             statement.setLong(2, registration.getParticipantId());
             statement.setString(3, registration.getStatus().name());
-            statement.setTimestamp(4, JdbcMapper.toTimestamp(registration.getUpdatedAt()));
+            statement.setTimestamp(4, JdbcMapper.timestamp(registration.getUpdatedAt()));
             statement.setLong(5, id);
             if (statement.executeUpdate() == 0) {
                 return null;
@@ -174,6 +190,80 @@ public class JdbcRegistrationRepository implements RegistrationRepository {
             return statement.executeUpdate() > 0;
         } catch (SQLException e) {
             throw new DatabaseException("Could not delete registration", e);
+        }
+    }
+
+
+//     ROOM FOR EXTENSIONS
+
+    /**
+     * addStatusHistory() = shkruan një ndryshim të ri statusi në databazë.
+     *
+     * Ruan ndryshimin e statusit të një registration-i
+     * në tabelën registration_status_history.
+     *
+     * Metoda merr një Connection ekzistues sepse duhet të ekzekutohet
+     * brenda të njëjtit transaction me ndryshimin e statusit.
+     *
+     * Shembull:
+     * oldStatus = "REGISTERED"
+     * newStatus = "ATTENDED"
+     *
+     * Nëse ndryshimi kryesor dështon, transaction bën rollback
+     * dhe status history nuk ruhet.
+     *
+     * @param connection lidhja ekzistuese me databazën
+     * @param registrationId ID e registration-it që ndryshoi status
+     * @param oldStatus statusi para ndryshimit
+     * @param newStatus statusi pas ndryshimit
+     */
+    @Override
+    public void addStatusHistory(Connection connection, Long registrationId, String oldStatus, String newStatus) {
+        String sql = "INSERT INTO registration_status_history (registration_id, old_status, new_status) VALUES (?, ?, ?)";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setLong(1, registrationId);
+            statement.setString(2, oldStatus);
+            statement.setString(3, newStatus);
+            statement.executeUpdate();
+        } catch (SQLException e) {
+            throw new DatabaseException("Could not save status history", e);
+        }
+    }
+
+    /**
+     * findStatusHistory() = lexon të gjithë historinë e statuseve për një registration.
+     *
+     * Merr të gjithë historinë e ndryshimeve të statusit
+     * për një registration të caktuar.
+     *
+     * Rezultatet renditen sipas changed_at, nga ndryshimi
+     * më i vjetër te ndryshimi më i ri.
+     *
+     * Për çdo rresht të ResultSet, JdbcMapper krijon
+     * një RegistrationStatusHistoryResponse.
+     *
+     * Shembull rezultati:
+     * REGISTERED -> ATTENDED
+     *
+     * @param registrationId ID e registration-it
+     * @return lista me historinë e statuseve
+     */
+    @Override
+    public List<xxRegistrationStatusHistoryResponse> findStatusHistory(Long registrationId) {
+        String sql = "SELECT id, registration_id, old_status, new_status, changed_at "
+                + "FROM registration_status_history WHERE registration_id = ? ORDER BY changed_at";
+        try (Connection connection = DatabaseConfig.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setLong(1, registrationId);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                List<xxRegistrationStatusHistoryResponse> history = new ArrayList<>();
+                while (resultSet.next()) {
+                    history.add(JdbcMapper.mapStatusHistory(resultSet));
+                }
+                return history;
+            }
+        } catch (SQLException e) {
+            throw new DatabaseException("Could not load status history", e);
         }
     }
 }

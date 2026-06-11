@@ -13,6 +13,7 @@ import java.util.Optional;
 import com.example.eventmanagement.config.DatabaseConfig;
 import com.example.eventmanagement.exception.DatabaseException;
 import com.example.eventmanagement.model.Participant;
+import com.example.eventmanagement.repository.Interface.ParticipantRepository;
 
 public class JdbcParticipantRepository implements ParticipantRepository {
 
@@ -22,6 +23,7 @@ public class JdbcParticipantRepository implements ParticipantRepository {
         try (Connection connection = DatabaseConfig.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql);
              ResultSet resultSet = statement.executeQuery()) {
+
             List<Participant> participants = new ArrayList<>();
             while (resultSet.next()) {
                 participants.add(JdbcMapper.mapParticipant(resultSet));
@@ -77,7 +79,7 @@ public class JdbcParticipantRepository implements ParticipantRepository {
             statement.setString(1, participant.getFullName());
             statement.setString(2, participant.getEmail());
             statement.setString(3, participant.getPhone());
-            statement.setTimestamp(4, JdbcMapper.toTimestamp(participant.getCreatedAt()));
+            statement.setTimestamp(4, JdbcMapper.timestamp(participant.getCreatedAt()));
             statement.executeUpdate();
             try (ResultSet keys = statement.getGeneratedKeys()) {
                 if (keys.next()) {
@@ -100,7 +102,7 @@ public class JdbcParticipantRepository implements ParticipantRepository {
             statement.setString(1, participant.getFullName());
             statement.setString(2, participant.getEmail());
             statement.setString(3, participant.getPhone());
-            statement.setTimestamp(4, JdbcMapper.toTimestamp(participant.getUpdatedAt()));
+            statement.setTimestamp(4, JdbcMapper.timestamp(participant.getUpdatedAt()));
             statement.setLong(5, id);
             if (statement.executeUpdate() == 0) {
                 return null;
@@ -118,7 +120,7 @@ public class JdbcParticipantRepository implements ParticipantRepository {
         String sql = "UPDATE participant SET is_active = FALSE, updated_at = ? WHERE id = ? AND is_active = TRUE";
         try (Connection connection = DatabaseConfig.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setTimestamp(1, JdbcMapper.toTimestamp(LocalDateTime.now()));
+            statement.setTimestamp(1, JdbcMapper.timestamp(LocalDateTime.now()));
             statement.setLong(2, id);
             return statement.executeUpdate() > 0;
         } catch (SQLException e) {

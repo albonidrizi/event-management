@@ -1,4 +1,4 @@
-package com.example.eventmanagement.repository;
+package com.example.eventmanagement.repository.Interface;
 
 import java.sql.Connection;
 import java.util.List;

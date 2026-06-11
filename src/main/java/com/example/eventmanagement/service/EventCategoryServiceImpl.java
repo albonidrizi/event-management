@@ -3,14 +3,15 @@ package com.example.eventmanagement.service;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import com.example.eventmanagement.dto.EventCategoryRequest;
-import com.example.eventmanagement.dto.EventCategoryResponse;
+import com.example.eventmanagement.dto.request.EventCategoryRequest;
+import com.example.eventmanagement.dto.response.EventCategoryResponse;
 import com.example.eventmanagement.exception.BadRequestException;
 import com.example.eventmanagement.exception.ConflictException;
 import com.example.eventmanagement.exception.NotFoundException;
 import com.example.eventmanagement.model.EventCategory;
-import com.example.eventmanagement.repository.EventCategoryRepository;
+import com.example.eventmanagement.repository.Interface.EventCategoryRepository;
 import com.example.eventmanagement.repository.JdbcEventCategoryRepository;
+import com.example.eventmanagement.service.Interface.EventCategoryService;
 
 public class EventCategoryServiceImpl implements EventCategoryService {
 
@@ -19,7 +20,6 @@ public class EventCategoryServiceImpl implements EventCategoryService {
     public EventCategoryServiceImpl() {
         this(new JdbcEventCategoryRepository());
     }
-
     public EventCategoryServiceImpl(EventCategoryRepository categoryRepository) {
         this.categoryRepository = categoryRepository;
     }
@@ -90,4 +90,5 @@ public class EventCategoryServiceImpl implements EventCategoryService {
             throw new BadRequestException("Category name is required");
         }
     }
+
 }

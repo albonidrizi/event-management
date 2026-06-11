@@ -1,9 +1,9 @@
-package com.example.eventmanagement.service;
+package com.example.eventmanagement.service.Interface;
 
 import java.util.List;
 
-import com.example.eventmanagement.dto.EventCategoryRequest;
-import com.example.eventmanagement.dto.EventCategoryResponse;
+import com.example.eventmanagement.dto.request.EventCategoryRequest;
+import com.example.eventmanagement.dto.response.EventCategoryResponse;
 
 public interface EventCategoryService {
 

@@ -1,9 +1,9 @@
-package com.example.eventmanagement.service;
+package com.example.eventmanagement.service.Interface;
 
 import java.util.List;
 
-import com.example.eventmanagement.dto.ParticipantRequest;
-import com.example.eventmanagement.dto.ParticipantResponse;
+import com.example.eventmanagement.dto.request.ParticipantRequest;
+import com.example.eventmanagement.dto.response.ParticipantResponse;
 
 public interface ParticipantService {
 

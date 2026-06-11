@@ -1,6 +1,6 @@
-package com.example.eventmanagement.dto;
+package com.example.eventmanagement.dto.request;
 
-public class EventCategoryRequest {
+public class  EventCategoryRequest {
 
     private String name;
 

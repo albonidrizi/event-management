@@ -1,4 +1,4 @@
-package com.example.eventmanagement.dto;
+package com.example.eventmanagement.dto.response;
 
 public class EventParticipantResponse {
 

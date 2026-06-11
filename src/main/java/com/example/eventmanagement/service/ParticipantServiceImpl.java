@@ -4,14 +4,15 @@ import java.util.List;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
-import com.example.eventmanagement.dto.ParticipantRequest;
-import com.example.eventmanagement.dto.ParticipantResponse;
+import com.example.eventmanagement.dto.request.ParticipantRequest;
+import com.example.eventmanagement.dto.response.ParticipantResponse;
 import com.example.eventmanagement.exception.BadRequestException;
 import com.example.eventmanagement.exception.ConflictException;
 import com.example.eventmanagement.exception.NotFoundException;
 import com.example.eventmanagement.model.Participant;
 import com.example.eventmanagement.repository.JdbcParticipantRepository;
-import com.example.eventmanagement.repository.ParticipantRepository;
+import com.example.eventmanagement.repository.Interface.ParticipantRepository;
+import com.example.eventmanagement.service.Interface.ParticipantService;
 
 public class ParticipantServiceImpl implements ParticipantService {
 
@@ -84,6 +85,7 @@ public class ParticipantServiceImpl implements ParticipantService {
             throw new NotFoundException("Participant not found");
         }
     }
+
 
     private void validate(ParticipantRequest request) {
         if (request == null) {

@@ -5,10 +5,12 @@ import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
 
-import com.example.eventmanagement.dto.AvailableEventResponse;
-import com.example.eventmanagement.dto.EventParticipantResponse;
-import com.example.eventmanagement.dto.RegistrationResponse;
-import com.example.eventmanagement.dto.RegistrationSummaryResponse;
+import com.example.eventmanagement.dto.response.AvailableEventResponse;
+import com.example.eventmanagement.dto.response.xxAuditLogResponse;
+import com.example.eventmanagement.dto.response.EventParticipantResponse;
+import com.example.eventmanagement.dto.response.RegistrationResponse;
+import com.example.eventmanagement.dto.response.xxRegistrationStatusHistoryResponse;
+import com.example.eventmanagement.dto.response.RegistrationSummaryResponse;
 import com.example.eventmanagement.model.Event;
 import com.example.eventmanagement.model.EventCategory;
 import com.example.eventmanagement.model.EventRegistration;
@@ -124,7 +126,31 @@ final class JdbcMapper {
         return response;
     }
 
-    static Timestamp toTimestamp(LocalDateTime dateTime) {
+
+
+    static xxRegistrationStatusHistoryResponse mapStatusHistory(ResultSet resultSet) throws SQLException {
+        xxRegistrationStatusHistoryResponse response = new xxRegistrationStatusHistoryResponse();
+        response.setId(resultSet.getLong("id"));
+        response.setRegistrationId(resultSet.getLong("registration_id"));
+        response.setOldStatus(resultSet.getString("old_status"));
+        response.setNewStatus(resultSet.getString("new_status"));
+        response.setChangedAt(toLocalDateTime(resultSet.getTimestamp("changed_at")));
+        return response;
+    }
+
+    static xxAuditLogResponse mapAuditLog(ResultSet resultSet) throws SQLException {
+        xxAuditLogResponse response = new xxAuditLogResponse();
+        response.setId(resultSet.getLong("id"));
+        response.setEntityName(resultSet.getString("entity_name"));
+        response.setEntityId(resultSet.getLong("entity_id"));
+        response.setAction(resultSet.getString("action"));
+        response.setDetails(resultSet.getString("details"));
+        response.setChangedBy(resultSet.getString("changed_by"));
+        response.setChangedAt(toLocalDateTime(resultSet.getTimestamp("changed_at")));
+        return response;
+    }
+
+    static Timestamp timestamp(LocalDateTime dateTime) {
         return dateTime == null ? null : Timestamp.valueOf(dateTime);
     }
 

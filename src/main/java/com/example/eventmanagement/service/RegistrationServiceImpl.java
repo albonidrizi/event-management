@@ -2,12 +2,14 @@ package com.example.eventmanagement.service;
 
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 
 import com.example.eventmanagement.config.DatabaseConfig;
-import com.example.eventmanagement.dto.RegistrationRequest;
-import com.example.eventmanagement.dto.RegistrationResponse;
+import com.example.eventmanagement.dto.request.RegistrationRequest;
+import com.example.eventmanagement.dto.response.RegistrationResponse;
+import com.example.eventmanagement.dto.response.xxRegistrationStatusHistoryResponse;
 import com.example.eventmanagement.exception.BadRequestException;
 import com.example.eventmanagement.exception.ConflictException;
 import com.example.eventmanagement.exception.DatabaseException;
@@ -15,33 +17,39 @@ import com.example.eventmanagement.exception.NotFoundException;
 import com.example.eventmanagement.model.EventRegistration;
 import com.example.eventmanagement.model.EventStatus;
 import com.example.eventmanagement.model.RegistrationStatus;
-import com.example.eventmanagement.repository.EventRepository;
+import com.example.eventmanagement.repository.Interface.EventRepository;
+import com.example.eventmanagement.repository.Interface.AuditLogRepository;
+import com.example.eventmanagement.repository.xxJdbcAuditLogRepository;
 import com.example.eventmanagement.repository.JdbcEventRepository;
 import com.example.eventmanagement.repository.JdbcParticipantRepository;
 import com.example.eventmanagement.repository.JdbcRegistrationRepository;
-import com.example.eventmanagement.repository.ParticipantRepository;
-import com.example.eventmanagement.repository.RegistrationRepository;
+import com.example.eventmanagement.repository.Interface.ParticipantRepository;
+import com.example.eventmanagement.repository.Interface.RegistrationRepository;
+import com.example.eventmanagement.service.Interface.RegistrationService;
 
 public class RegistrationServiceImpl implements RegistrationService {
 
-    private static final Set<String> REGISTRATION_STATUSES = java.util.Arrays.stream(RegistrationStatus.values())
+    private static final Set<String> REGISTRATION_STATUSES = Arrays.stream(RegistrationStatus.values())
             .map(Enum::name)
             .collect(java.util.stream.Collectors.toSet());
 
     private final RegistrationRepository registrationRepository;
     private final EventRepository eventRepository;
     private final ParticipantRepository participantRepository;
+    private final AuditLogRepository auditLogRepository;
 
     public RegistrationServiceImpl() {
-        this(new JdbcRegistrationRepository(), new JdbcEventRepository(), new JdbcParticipantRepository());
+        this(new JdbcRegistrationRepository(), new JdbcEventRepository(), new JdbcParticipantRepository(), new xxJdbcAuditLogRepository());
     }
 
     public RegistrationServiceImpl(RegistrationRepository registrationRepository,
                                    EventRepository eventRepository,
-                                   ParticipantRepository participantRepository) {
+                                   ParticipantRepository participantRepository,
+                                   AuditLogRepository auditLogRepository) {
         this.registrationRepository = registrationRepository;
         this.eventRepository = eventRepository;
         this.participantRepository = participantRepository;
+        this.auditLogRepository = auditLogRepository;
     }
 
     @Override
@@ -68,18 +76,32 @@ public class RegistrationServiceImpl implements RegistrationService {
                 if (event.getStatus() != EventStatus.ACTIVE) {
                     throw new ConflictException("Only ACTIVE events accept registrations");
                 }
-                registrationRepository.findByEventAndParticipant(connection, request.getEventId(), request.getParticipantId())
-                        .ifPresent(existing -> {
-                            throw new ConflictException("Registration already exists for this event and participant");
-                        });
+                EventRegistration existingRegistration = registrationRepository
+                        .findByEventAndParticipant(connection, request.getEventId(), request.getParticipantId())
+                        .orElse(null);
+                if (existingRegistration != null && (existingRegistration.getStatus() == RegistrationStatus.REGISTERED
+                        || existingRegistration.getStatus() == RegistrationStatus.ATTENDED)) {
+                    throw new ConflictException("Registration already exists for this event and participant");
+                }
                 if (registrationRepository.countActiveRegistrations(connection, request.getEventId()) >= event.getCapacity()) {
                     throw new ConflictException("Event capacity is full");
                 }
 
-                EventRegistration registration = toRegistration(request);
-                EventRegistration saved = registrationRepository.save(connection, registration);
+                EventRegistration saved;
+                if (existingRegistration != null && existingRegistration.getStatus() == RegistrationStatus.CANCELLED) {
+                    saved = registrationRepository.updateStatus(connection, existingRegistration.getId(), RegistrationStatus.REGISTERED.name());
+                    registrationRepository.addStatusHistory(connection, existingRegistration.getId(),
+                            RegistrationStatus.CANCELLED.name(), RegistrationStatus.REGISTERED.name());
+                    auditLogRepository.save(connection, "event_registration", existingRegistration.getId(), "REACTIVATE_REGISTRATION",
+                            "Cancelled registration reactivated", "system");
+                } else {
+                    EventRegistration registration = toRegistration(request);
+                    saved = registrationRepository.save(connection, registration);
+                    registrationRepository.addStatusHistory(connection, saved.getId(), null, saved.getStatus().name());
+                    auditLogRepository.save(connection, "event_registration", saved.getId(), "CREATE_REGISTRATION", "Registration created", "system");
+                }
                 connection.commit();
-                return registrationRepository.findResponseById(saved.getId())
+                return registrationRepository.findResponseById(connection, saved.getId())
                         .orElseGet(() -> DtoMapper.toRegistrationResponse(saved));
             } catch (RuntimeException e) {
                 connection.rollback();
@@ -110,6 +132,7 @@ public class RegistrationServiceImpl implements RegistrationService {
         }
     }
 
+//  LOGICAL ENDPOINTS + BUSINESS DESIGN
     @Override
     public RegistrationResponse checkIn(Long registrationId) {
         try (Connection connection = DatabaseConfig.getConnection()) {
@@ -124,8 +147,10 @@ public class RegistrationServiceImpl implements RegistrationService {
                     throw new ConflictException("Cancelled registrations cannot be checked in");
                 }
                 EventRegistration updated = registrationRepository.updateStatus(connection, registrationId, RegistrationStatus.ATTENDED.name());
+                registrationRepository.addStatusHistory(connection, registrationId, registration.getStatus().name(), RegistrationStatus.ATTENDED.name());
+                auditLogRepository.save(connection, "event_registration", registrationId, "CHECK_IN", "Participant checked in", "system");
                 connection.commit();
-                return registrationRepository.findResponseById(updated.getId())
+                return registrationRepository.findResponseById(connection, updated.getId())
                         .orElseGet(() -> DtoMapper.toRegistrationResponse(updated));
             } catch (RuntimeException e) {
                 connection.rollback();
@@ -135,6 +160,16 @@ public class RegistrationServiceImpl implements RegistrationService {
             throw new DatabaseException("Could not check in participant", e);
         }
     }
+
+//  ROOM FOR EXTENSIONS
+
+    @Override
+    public List<xxRegistrationStatusHistoryResponse> getStatusHistory(Long registrationId) {
+        getRegistrationById(registrationId);
+        return registrationRepository.findStatusHistory(registrationId);
+    }
+
+
 
     private void validate(RegistrationRequest request) {
         if (request == null) {

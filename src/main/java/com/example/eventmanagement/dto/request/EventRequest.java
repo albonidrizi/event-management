@@ -1,4 +1,4 @@
-package com.example.eventmanagement.dto;
+package com.example.eventmanagement.dto.request;
 
 import java.time.LocalDateTime;
 

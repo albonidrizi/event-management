@@ -1,9 +1,9 @@
 package com.example.eventmanagement.service;
 
-import com.example.eventmanagement.dto.EventCategoryResponse;
-import com.example.eventmanagement.dto.EventResponse;
-import com.example.eventmanagement.dto.ParticipantResponse;
-import com.example.eventmanagement.dto.RegistrationResponse;
+import com.example.eventmanagement.dto.response.EventCategoryResponse;
+import com.example.eventmanagement.dto.response.EventResponse;
+import com.example.eventmanagement.dto.response.ParticipantResponse;
+import com.example.eventmanagement.dto.response.RegistrationResponse;
 import com.example.eventmanagement.model.Event;
 import com.example.eventmanagement.model.EventCategory;
 import com.example.eventmanagement.model.EventRegistration;

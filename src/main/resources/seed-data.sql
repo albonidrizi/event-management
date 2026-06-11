@@ -1,15 +1,97 @@
 INSERT INTO event_category (name)
 VALUES ('Technology'),
        ('Education'),
-       ('Business');
+       ('Business'),
+       ('Health'),
+       ('Marketing'),
+       ('Finance'),
+       ('Arts'),
+       ('Sports');
 
 INSERT INTO participant (full_name, email, phone)
 VALUES ('Arta Krasniqi', 'arta@example.com', '+38970111222'),
-       ('Blerim Ademi', 'blerim@example.com', '+38970333444');
+       ('Blerim Ademi', 'blerim@example.com', '+38970333444'),
+       ('Adnan Hoxha', 'adnan@example.com', '+38970444555'),
+       ('Rina Murati', 'rina@example.com', '+38970222223'),
+       ('Shkelzen Pajaziti', 'shkelzen@example.com', '+38970333334'),
+       ('Teuta Gjoni', 'teuta@example.com', '+38970444445'),
+       ('Uran Bunjaku', 'uran@example.com', '+38970555556'),
+       ('Valbona Dauti', 'valbona@example.com', '+38970666667'),
+       ('Yllka Sulejmani', 'yllka@example.com', '+38970777778'),
+       ('Zana Latifi', 'zana@example.com', '+38970888889'),
+       ('Arber Beqiri', 'arber@example.com', '+38970999990'),
+       ('Besiana Meta', 'besiana@example.com', '+38970123456'),
+       ('Dafina Krasniqi', 'dafina@example.com', '+38970232323'),
+       ('Endrit Veliu', 'endrit@example.com', '+38970343434'),
+       ('Flutura Neziri', 'flutura@example.com', '+38970454545');
 
 INSERT INTO `event` (title, description, category_id, event_date, capacity, status)
-VALUES ('Java Backend Workshop', 'JAX-RS, JDBC, MySQL and layered architecture.', 1, '2026-08-15 10:00:00', 40, 'ACTIVE'),
-       ('Startup Networking Night', 'Business networking event for founders.', 3, '2026-09-10 18:00:00', 80, 'ACTIVE');
+VALUES ('Java Backend Workshop', 'JAX-RS, JDBC, MySQL and layered architecture.', 1, '2026-08-15 10:00:00', 40, 'CANCELLED'),
+       ('Advance Java Backend Workshop', 'Advanced backend concepts with JDBC transactions and API design.', 1, '2026-08-18 10:00:00', 80, 'ACTIVE'),
+       ('Startup Networking Night', 'Business networking event for founders.', 3, '2026-09-10 18:00:00', 80, 'ACTIVE'),
+       ('Spring Boot Bootcamp', 'Hands-on bootcamp for building REST APIs with Spring Boot.', 1, '2026-08-20 09:00:00', 50, 'ACTIVE'),
+       ('Frontend Design Sprint', 'Interactive workshop focused on modern UI and UX practices.', 1, '2026-08-25 11:00:00', 35, 'ACTIVE'),
+       ('Java Innovation Forum', 'Conference on digital tools and classroom innovation.', 2, '2026-09-05 10:30:00', 120, 'ACTIVE'),
+       ('Scholarship Guidance Session', 'Information session for students applying for international scholarships.', 2, '2026-09-12 14:00:00', 60, 'ACTIVE'),
+       ('Entrepreneurship Masterclass', 'Practical sessions on validating and growing business ideas.', 3, '2026-09-18 17:00:00', 90, 'ACTIVE'),
+       ('Leadership in Action Summit', 'Panel discussions and workshops on leadership skills.', 3, '2026-10-02 10:00:00', 100, 'ACTIVE'),
+       ('Mental Wellness Seminar', 'Awareness event about stress management and mental well-being.', 4, '2026-08-28 13:00:00', 70, 'ACTIVE'),
+       ('Nutrition and Lifestyle Expo', 'Sessions on healthy nutrition habits and lifestyle planning.', 4, '2026-09-22 12:00:00', 85, 'ACTIVE'),
+       ('Digital Marketing Lab', 'Workshop on SEO, content strategy and campaign analytics.', 5, '2026-08-30 15:00:00', 45, 'ACTIVE');
 
 INSERT INTO event_registration (event_id, participant_id, status)
-VALUES (1, 1, 'REGISTERED');
+VALUES (1, 1, 'REGISTERED'),
+       (1, 2, 'ATTENDED'),
+       (2, 3, 'REGISTERED'),
+       (2, 4, 'REGISTERED'),
+       (3, 5, 'ATTENDED'),
+       (3, 6, 'REGISTERED'),
+       (4, 7, 'CANCELLED'),
+       (4, 8, 'REGISTERED'),
+       (5, 9, 'REGISTERED'),
+       (6, 10, 'ATTENDED'),
+       (7, 11, 'REGISTERED'),
+       (8, 12, 'REGISTERED'),
+       (9, 13, 'CANCELLED'),
+       (10, 14, 'REGISTERED'),
+       (11, 15, 'ATTENDED');
+
+INSERT INTO registration_status_history (registration_id, old_status, new_status)
+VALUES (1, NULL, 'REGISTERED'),
+       (2, NULL, 'REGISTERED'),
+       (2, 'REGISTERED', 'ATTENDED'),
+       (3, NULL, 'REGISTERED'),
+       (4, NULL, 'REGISTERED'),
+       (5, NULL, 'REGISTERED'),
+       (5, 'REGISTERED', 'ATTENDED'),
+       (6, NULL, 'REGISTERED'),
+       (7, NULL, 'REGISTERED'),
+       (7, 'REGISTERED', 'CANCELLED'),
+       (8, NULL, 'REGISTERED'),
+       (9, NULL, 'REGISTERED'),
+       (10, NULL, 'REGISTERED'),
+       (10, 'REGISTERED', 'ATTENDED'),
+       (11, NULL, 'REGISTERED'),
+       (12, NULL, 'REGISTERED'),
+       (13, NULL, 'REGISTERED'),
+       (13, 'REGISTERED', 'CANCELLED'),
+       (14, NULL, 'REGISTERED'),
+       (15, NULL, 'REGISTERED'),
+       (15, 'REGISTERED', 'ATTENDED');
+
+INSERT INTO audit_log (entity_name, entity_id, action, details, changed_by)
+VALUES ('event_registration', 1, 'SEED_REGISTRATION', 'Participant 1 seeded as registered for event 1', 'seed'),
+       ('event_registration', 2, 'SEED_CHECK_IN', 'Participant 2 seeded as attended for event 1', 'seed'),
+       ('event_registration', 3, 'SEED_REGISTRATION', 'Participant 3 seeded as registered for event 2', 'seed'),
+       ('event_registration', 4, 'SEED_REGISTRATION', 'Participant 4 seeded as registered for event 2', 'seed'),
+       ('event_registration', 5, 'SEED_CHECK_IN', 'Participant 5 seeded as attended for event 3', 'seed'),
+       ('event_registration', 6, 'SEED_REGISTRATION', 'Participant 6 seeded as registered for event 3', 'seed'),
+       ('event_registration', 7, 'SEED_CANCELLATION', 'Participant 7 seeded as cancelled for event 4', 'seed'),
+       ('event_registration', 8, 'SEED_REGISTRATION', 'Participant 8 seeded as registered for event 4', 'seed'),
+       ('event_registration', 9, 'SEED_REGISTRATION', 'Participant 9 seeded as registered for event 5', 'seed'),
+       ('event_registration', 10, 'SEED_CHECK_IN', 'Participant 10 seeded as attended for event 6', 'seed'),
+       ('event_registration', 11, 'SEED_REGISTRATION', 'Participant 11 seeded as registered for event 7', 'seed'),
+       ('event_registration', 12, 'SEED_REGISTRATION', 'Participant 12 seeded as registered for event 8', 'seed'),
+       ('event_registration', 13, 'SEED_CANCELLATION', 'Participant 13 seeded as cancelled for event 9', 'seed'),
+       ('event_registration', 14, 'SEED_REGISTRATION', 'Participant 14 seeded as registered for event 10', 'seed'),
+       ('event_registration', 15, 'SEED_CHECK_IN', 'Participant 15 seeded as attended for event 11', 'seed');

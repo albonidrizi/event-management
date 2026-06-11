@@ -16,9 +16,9 @@ import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.UriInfo;
 
-import com.example.eventmanagement.dto.ParticipantRequest;
-import com.example.eventmanagement.dto.ParticipantResponse;
-import com.example.eventmanagement.service.ParticipantService;
+import com.example.eventmanagement.dto.request.ParticipantRequest;
+import com.example.eventmanagement.dto.response.ParticipantResponse;
+import com.example.eventmanagement.service.Interface.ParticipantService;
 import com.example.eventmanagement.service.ParticipantServiceImpl;
 
 @Path("/participants")

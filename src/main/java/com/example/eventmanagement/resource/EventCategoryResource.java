@@ -16,9 +16,9 @@ import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.UriInfo;
 
-import com.example.eventmanagement.dto.EventCategoryRequest;
-import com.example.eventmanagement.dto.EventCategoryResponse;
-import com.example.eventmanagement.service.EventCategoryService;
+import com.example.eventmanagement.dto.request.EventCategoryRequest;
+import com.example.eventmanagement.dto.response.EventCategoryResponse;
+import com.example.eventmanagement.service.Interface.EventCategoryService;
 import com.example.eventmanagement.service.EventCategoryServiceImpl;
 
 @Path("/event-categories")
