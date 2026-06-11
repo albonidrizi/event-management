@@ -13,6 +13,7 @@ public class JacksonObjectMapperProvider implements ContextResolver<ObjectMapper
     private final ObjectMapper objectMapper;
 
     public JacksonObjectMapperProvider() {
+
         objectMapper = new ObjectMapper();
         objectMapper.registerModule(new JavaTimeModule());
         objectMapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
