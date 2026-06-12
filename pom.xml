@@ -1,42 +1,17 @@
-<!-- Maven project kryesor. Ky është root-i i pom.xml -->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
-
-    <!-- Versioni i modelit POM që përdor Maven. Zakonisht është gjithmonë 4.0.0 -->
     <modelVersion>4.0.0</modelVersion>
-
-    <!-- Identifikon grupin/kompaninë/paketën kryesore të projektit -->
     <groupId>com.example</groupId>
-
-    <!-- Emri teknik i projektit që Maven ndërton -->
     <artifactId>event-management-api</artifactId>
-
-    <!-- Versioni aktual i projektit -->
     <version>1.0.0</version>
-
-    <!-- Tregon që projekti do ndërtohet si WAR file për Tomcat/server web -->
     <packaging>war</packaging>
-
-    <!-- Emri i lexueshëm i projektit -->
     <name>Event Management API</name>
-
-    <!-- Përshkrim i shkurtër i projektit -->
     <description>Beginner-friendly JAX-RS backend API for managing events</description>
-
-    <!-- Vlera të përgjithshme që përdoren më poshtë në pom.xml -->
     <properties>
-
-        <!-- Kodimi i tekstit në projekt. UTF-8 lejon karaktere speciale -->
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-
-        <!-- Versioni i Java që përdoret për compile -->
         <maven.compiler.release>17</maven.compiler.release>
-
-        <!-- Versioni i Jersey që përdoret në dependencies -->
         <jersey.version>2.41</jersey.version>
-
-        <!-- Versioni i Jackson që përdoret për JSON -->
         <jackson.version>2.17.2</jackson.version>
         <mcp.version>2.0.0</mcp.version>
         <junit.version>5.11.4</junit.version>
@@ -44,51 +19,39 @@
         <tomcat.embed.version>11.0.22</tomcat.embed.version>
     </properties>
 
-    <!-- Këtu vendosen libraritë që projekti ka nevojë -->
     <dependencies>
-
-        <!-- Jersey servlet core: bën të mundur që JAX-RS API të punojë në Tomcat -->
         <dependency>
             <groupId>org.glassfish.jersey.containers</groupId>
             <artifactId>jersey-container-servlet-core</artifactId>
             <version>${jersey.version}</version>
         </dependency>
 
-        <!-- Jersey HK2: përdoret nga Jersey për dependency injection dhe inicializim -->
         <dependency>
             <groupId>org.glassfish.jersey.inject</groupId>
             <artifactId>jersey-hk2</artifactId>
             <version>${jersey.version}</version>
         </dependency>
-
-        <!-- Jersey Jackson: lejon API-në të kthejë dhe pranojë JSON -->
         <dependency>
             <groupId>org.glassfish.jersey.media</groupId>
             <artifactId>jersey-media-json-jackson</artifactId>
             <version>${jersey.version}</version>
         </dependency>
 
-        <!-- Jackson JSR310: lejon Jackson të punojë me data moderne të Java si LocalDate, LocalDateTime -->
         <dependency>
             <groupId>com.fasterxml.jackson.datatype</groupId>
             <artifactId>jackson-datatype-jsr310</artifactId>
             <version>${jackson.version}</version>
         </dependency>
 
-        <!-- MySQL connector: lejon Java të lidhet me MySQL database përmes JDBC -->
         <dependency>
             <groupId>com.mysql</groupId>
             <artifactId>mysql-connector-j</artifactId>
             <version>8.4.0</version>
         </dependency>
-
-        <!-- Servlet API: klasat bazë për Java Web Application. Tomcat e jep vetë këtë library -->
         <dependency>
             <groupId>javax.servlet</groupId>
             <artifactId>javax.servlet-api</artifactId>
             <version>4.0.1</version>
-
-            <!-- provided do të thotë: mos e fut në WAR, sepse serveri e ka vetë -->
             <scope>provided</scope>
         </dependency>
 
@@ -124,84 +87,49 @@
             <scope>test</scope>
         </dependency>
     </dependencies>
-
-    <!-- Konfigurimi si ndërtohet projekti -->
     <build>
-
-        <!-- Emri final i WAR file që krijohet -->
         <finalName>event-management-api</finalName>
-
-        <!-- Plugins janë mjete shtesë që Maven përdor gjatë build/run -->
         <plugins>
-
-            <!-- Maven compiler plugin: kontrollon si kompilohet kodi Java -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
                 <version>3.13.0</version>
                 <configuration>
-
-                    <!-- Përdor versionin e Java nga properties -->
                     <release>${maven.compiler.release}</release>
                 </configuration>
             </plugin>
 
-            <!-- Maven WAR plugin: krijon WAR file për deploy në Tomcat -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-war-plugin</artifactId>
                 <version>3.4.0</version>
                 <configuration>
-
-                    <!-- Lejon projektin të ndërtohet edhe pa web.xml -->
                     <failOnMissingWebXml>false</failOnMissingWebXml>
                 </configuration>
             </plugin>
 
-            <!-- Cargo plugin: përdoret për ta startuar/deploy projektin në Tomcat nga Maven -->
             <plugin>
                 <groupId>org.codehaus.cargo</groupId>
                 <artifactId>cargo-maven3-plugin</artifactId>
                 <version>1.10.15</version>
                 <configuration>
-
-                    <!-- Konfigurimi i serverit ku do ekzekutohet aplikacioni -->
                     <container>
-
-                        <!-- Tregon që përdoret Tomcat 9 -->
                         <containerId>tomcat9x</containerId>
-
-                        <!-- Tomcat do startohet embedded nga Maven, jo manualisht jashtë -->
                         <type>embedded</type>
                     </container>
 
-                    <!-- Konfigurimi runtime i Tomcat -->
                     <configuration>
-
-                        <!-- Tomcat starton si standalone instance -->
                         <type>standalone</type>
-
-                        <!-- Parametra shtesë për Tomcat -->
                         <properties>
-
-                            <!-- Porta ku do hapet aplikacioni -->
                             <cargo.servlet.port>8081</cargo.servlet.port>
                         </properties>
                     </configuration>
-
-                    <!-- Çfarë file do deploy-ohet në Tomcat -->
                     <deployables>
                         <deployable>
-
-                            <!-- Lokacioni i WAR file që Maven krijon -->
                             <location>${project.build.directory}/${project.build.finalName}.war</location>
-
-                            <!-- Tregon që file është WAR -->
                             <type>war</type>
 
                             <properties>
-
-                                <!-- Context path i aplikacionit në URL -->
                                 <context>event-management-api</context>
                             </properties>
                         </deployable>
