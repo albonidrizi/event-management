@@ -11,7 +11,7 @@ import java.util.List;
  *
  * @param <T> lloji i objekteve që përmban faqja
  */
-public class xxPageResponse<T> {
+public class PageResponse<T> {
 
     private List<T> items;
     private int page;
@@ -19,10 +19,10 @@ public class xxPageResponse<T> {
     private long totalItems;
     private int totalPages;
 
-    public xxPageResponse() {
+    public PageResponse() {
     }
 
-    public xxPageResponse(List<T> items, int page, int size, long totalItems) {
+    public PageResponse(List<T> items, int page, int size, long totalItems) {
         this.items = items;
         this.page = page;
         this.size = size;

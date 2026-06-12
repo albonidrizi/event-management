@@ -12,7 +12,7 @@ import java.util.List;
  *   "participantIds": [1, 2, 3]
  * }
  */
-public class xxBulkRegistrationRequest {
+public class BulkRegistrationRequest {
 
     private List<Long> participantIds;
 

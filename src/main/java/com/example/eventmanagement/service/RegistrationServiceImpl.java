@@ -9,7 +9,7 @@ import java.util.Set;
 import com.example.eventmanagement.config.DatabaseConfig;
 import com.example.eventmanagement.dto.request.RegistrationRequest;
 import com.example.eventmanagement.dto.response.RegistrationResponse;
-import com.example.eventmanagement.dto.response.xxRegistrationStatusHistoryResponse;
+import com.example.eventmanagement.dto.response.RegistrationStatusHistoryResponse;
 import com.example.eventmanagement.exception.BadRequestException;
 import com.example.eventmanagement.exception.ConflictException;
 import com.example.eventmanagement.exception.DatabaseException;
@@ -19,7 +19,7 @@ import com.example.eventmanagement.model.EventStatus;
 import com.example.eventmanagement.model.RegistrationStatus;
 import com.example.eventmanagement.repository.Interface.EventRepository;
 import com.example.eventmanagement.repository.Interface.AuditLogRepository;
-import com.example.eventmanagement.repository.xxJdbcAuditLogRepository;
+import com.example.eventmanagement.repository.JdbcAuditLogRepository;
 import com.example.eventmanagement.repository.JdbcEventRepository;
 import com.example.eventmanagement.repository.JdbcParticipantRepository;
 import com.example.eventmanagement.repository.JdbcRegistrationRepository;
@@ -39,7 +39,7 @@ public class RegistrationServiceImpl implements RegistrationService {
     private final AuditLogRepository auditLogRepository;
 
     public RegistrationServiceImpl() {
-        this(new JdbcRegistrationRepository(), new JdbcEventRepository(), new JdbcParticipantRepository(), new xxJdbcAuditLogRepository());
+        this(new JdbcRegistrationRepository(), new JdbcEventRepository(), new JdbcParticipantRepository(), new JdbcAuditLogRepository());
     }
 
     public RegistrationServiceImpl(RegistrationRepository registrationRepository,
@@ -164,7 +164,7 @@ public class RegistrationServiceImpl implements RegistrationService {
 //  ROOM FOR EXTENSIONS
 
     @Override
-    public List<xxRegistrationStatusHistoryResponse> getStatusHistory(Long registrationId) {
+    public List<RegistrationStatusHistoryResponse> getStatusHistory(Long registrationId) {
         getRegistrationById(registrationId);
         return registrationRepository.findStatusHistory(registrationId);
     }

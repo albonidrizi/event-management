@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.example.eventmanagement.config.DatabaseConfig;
-import com.example.eventmanagement.dto.response.xxAuditLogResponse;
+import com.example.eventmanagement.dto.response.AuditLogResponse;
 import com.example.eventmanagement.exception.DatabaseException;
 import com.example.eventmanagement.repository.Interface.AuditLogRepository;
 
@@ -22,7 +22,7 @@ import com.example.eventmanagement.repository.Interface.AuditLogRepository;
  * - ruajtjen e veprimeve që ndodhin në sistem
  * - marrjen e historisë së veprimeve
  */
-public class xxJdbcAuditLogRepository implements AuditLogRepository {
+public class JdbcAuditLogRepository implements AuditLogRepository {
 
     /**
      * save() = ruan një veprim të ri në audit_log brenda transaction-it ekzistues.
@@ -76,12 +76,12 @@ public class xxJdbcAuditLogRepository implements AuditLogRepository {
      * @return lista me të gjitha audit logs
      */
     @Override
-    public List<xxAuditLogResponse> findAll() {
+    public List<AuditLogResponse> findAll() {
         String sql = "SELECT id, entity_name, entity_id, action, details, changed_by, changed_at FROM audit_log ORDER BY changed_at DESC";
         try (Connection connection = DatabaseConfig.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql);
              ResultSet resultSet = statement.executeQuery()) {
-            List<xxAuditLogResponse> logs = new ArrayList<>();
+            List<AuditLogResponse> logs = new ArrayList<>();
             while (resultSet.next()) {
                 logs.add(JdbcMapper.mapAuditLog(resultSet));
             }

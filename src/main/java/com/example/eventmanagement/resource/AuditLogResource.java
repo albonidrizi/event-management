@@ -7,19 +7,19 @@ import javax.ws.rs.Path;
 import javax.ws.rs.Produces;
 import javax.ws.rs.core.MediaType;
 
-import com.example.eventmanagement.dto.response.xxAuditLogResponse;
-import com.example.eventmanagement.service.xxAuditLogServiceImpl;
+import com.example.eventmanagement.dto.response.AuditLogResponse;
+import com.example.eventmanagement.service.AuditLogServiceImpl;
 import com.example.eventmanagement.service.Interface.AuditLogService;
 
-//3. xxAuditLogResource — Add Audit Columns/Table
+// Audit log endpoint for registration-related actions.
 @Path("/audit-logs")
 @Produces(MediaType.APPLICATION_JSON)
-public class xxAuditLogResource {
+public class AuditLogResource {
 
-    private final AuditLogService auditLogService = new xxAuditLogServiceImpl();
+    private final AuditLogService auditLogService = new AuditLogServiceImpl();
 
     @GET
-    public List<xxAuditLogResponse> getAuditLogs() {
+    public List<AuditLogResponse> getAuditLogs() {
         return auditLogService.getAuditLogs();
     }
 }

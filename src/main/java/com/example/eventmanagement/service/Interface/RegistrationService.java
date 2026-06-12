@@ -4,7 +4,7 @@ import java.util.List;
 
 import com.example.eventmanagement.dto.request.RegistrationRequest;
 import com.example.eventmanagement.dto.response.RegistrationResponse;
-import com.example.eventmanagement.dto.response.xxRegistrationStatusHistoryResponse;
+import com.example.eventmanagement.dto.response.RegistrationStatusHistoryResponse;
 
 public interface RegistrationService {
 
@@ -20,5 +20,5 @@ public interface RegistrationService {
 
     RegistrationResponse checkIn(Long registrationId);
 
-    List<xxRegistrationStatusHistoryResponse> getStatusHistory(Long registrationId);
+    List<RegistrationStatusHistoryResponse> getStatusHistory(Long registrationId);
 }

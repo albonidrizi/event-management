@@ -18,7 +18,7 @@ import javax.ws.rs.core.UriInfo;
 
 import com.example.eventmanagement.dto.request.RegistrationRequest;
 import com.example.eventmanagement.dto.response.RegistrationResponse;
-import com.example.eventmanagement.dto.response.xxRegistrationStatusHistoryResponse;
+import com.example.eventmanagement.dto.response.RegistrationStatusHistoryResponse;
 import com.example.eventmanagement.service.Interface.RegistrationService;
 import com.example.eventmanagement.service.RegistrationServiceImpl;
 
@@ -136,7 +136,7 @@ public class RegistrationResource {
 //    1. getStatusHistory() — Add Status History
     @GET
     @Path("/{id}/status-history")
-    public List<xxRegistrationStatusHistoryResponse> getStatusHistory(@PathParam("id") Long id) {
+    public List<RegistrationStatusHistoryResponse> getStatusHistory(@PathParam("id") Long id) {
         return registrationService.getStatusHistory(id);
     }
 }

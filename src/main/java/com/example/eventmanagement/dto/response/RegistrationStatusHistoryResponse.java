@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
  * REGISTERED -> ATTENDED
  * REGISTERED -> CANCELLED
  */
-public class xxRegistrationStatusHistoryResponse {
+public class RegistrationStatusHistoryResponse {
 
     private Long id;
     private Long registrationId;

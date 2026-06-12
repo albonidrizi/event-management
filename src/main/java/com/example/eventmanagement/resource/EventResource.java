@@ -12,11 +12,11 @@ import javax.ws.rs.core.Response;
 import javax.ws.rs.core.UriInfo;
 
 import com.example.eventmanagement.dto.response.AvailableEventResponse;
-import com.example.eventmanagement.dto.request.xxBulkRegistrationRequest;
+import com.example.eventmanagement.dto.request.BulkRegistrationRequest;
 import com.example.eventmanagement.dto.response.EventParticipantResponse;
 import com.example.eventmanagement.dto.request.EventRequest;
 import com.example.eventmanagement.dto.response.EventResponse;
-import com.example.eventmanagement.dto.response.xxPageResponse;
+import com.example.eventmanagement.dto.response.PageResponse;
 import com.example.eventmanagement.dto.request.RegisterParticipantRequest;
 import com.example.eventmanagement.dto.response.RegistrationResponse;
 import com.example.eventmanagement.dto.response.RegistrationSummaryResponse;
@@ -204,11 +204,11 @@ public class EventResource {
 //    @QueryParam mer vlerën nga query string pas ?
     @GET
     @Path("/search")
-    public xxPageResponse<EventResponse> searchEvents(@QueryParam("search") String search,
-                                                      @QueryParam("status") String status,
-                                                      @QueryParam("categoryId") Long categoryId,
-                                                      @QueryParam("page") @DefaultValue("1") int page,
-                                                      @QueryParam("size") @DefaultValue("10") int size) {
+    public PageResponse<EventResponse> searchEvents(@QueryParam("search") String search,
+                                                    @QueryParam("status") String status,
+                                                    @QueryParam("categoryId") Long categoryId,
+                                                    @QueryParam("page") @DefaultValue("1") int page,
+                                                    @QueryParam("size") @DefaultValue("10") int size) {
         return eventService.searchEvents(search, status, categoryId, page, size);
     }
 
@@ -261,7 +261,7 @@ public class EventResource {
 //    5. registerParticipantsBulk() — Bulk Operation
     @POST
     @Path("/{id}/register-bulk")
-    public List<RegistrationResponse> registerParticipantsBulk(@PathParam("id") Long eventId, xxBulkRegistrationRequest request) {
+    public List<RegistrationResponse> registerParticipantsBulk(@PathParam("id") Long eventId, BulkRegistrationRequest request) {
         return eventService.registerParticipantsBulk(eventId, request);
     }
 

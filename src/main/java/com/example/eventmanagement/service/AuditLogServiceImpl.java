@@ -2,9 +2,9 @@ package com.example.eventmanagement.service;
 
 import java.util.List;
 
-import com.example.eventmanagement.dto.response.xxAuditLogResponse;
+import com.example.eventmanagement.dto.response.AuditLogResponse;
 import com.example.eventmanagement.repository.Interface.AuditLogRepository;
-import com.example.eventmanagement.repository.xxJdbcAuditLogRepository;
+import com.example.eventmanagement.repository.JdbcAuditLogRepository;
 import com.example.eventmanagement.service.Interface.AuditLogService;
 
 /**
@@ -14,20 +14,20 @@ import com.example.eventmanagement.service.Interface.AuditLogService;
  * Resource thërret këtë service, ndërsa service përdor repository
  * për të lexuar audit logs nga databaza.
  */
-public class xxAuditLogServiceImpl implements AuditLogService {
+public class AuditLogServiceImpl implements AuditLogService {
 
     private final AuditLogRepository auditLogRepository;
 
-    public xxAuditLogServiceImpl() {
-        this(new xxJdbcAuditLogRepository());
+    public AuditLogServiceImpl() {
+        this(new JdbcAuditLogRepository());
     }
 
-    public xxAuditLogServiceImpl(AuditLogRepository auditLogRepository) {
+    public AuditLogServiceImpl(AuditLogRepository auditLogRepository) {
         this.auditLogRepository = auditLogRepository;
     }
 
     @Override
-    public List<xxAuditLogResponse> getAuditLogs() {
+    public List<AuditLogResponse> getAuditLogs() {
         return auditLogRepository.findAll();
     }
 }

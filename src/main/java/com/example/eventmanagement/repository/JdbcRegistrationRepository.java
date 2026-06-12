@@ -12,7 +12,7 @@ import java.util.Optional;
 
 import com.example.eventmanagement.config.DatabaseConfig;
 import com.example.eventmanagement.dto.response.RegistrationResponse;
-import com.example.eventmanagement.dto.response.xxRegistrationStatusHistoryResponse;
+import com.example.eventmanagement.dto.response.RegistrationStatusHistoryResponse;
 import com.example.eventmanagement.exception.DatabaseException;
 import com.example.eventmanagement.model.EventRegistration;
 import com.example.eventmanagement.repository.Interface.RegistrationRepository;
@@ -249,14 +249,14 @@ public class JdbcRegistrationRepository implements RegistrationRepository {
      * @return lista me historinë e statuseve
      */
     @Override
-    public List<xxRegistrationStatusHistoryResponse> findStatusHistory(Long registrationId) {
+    public List<RegistrationStatusHistoryResponse> findStatusHistory(Long registrationId) {
         String sql = "SELECT id, registration_id, old_status, new_status, changed_at "
                 + "FROM registration_status_history WHERE registration_id = ? ORDER BY changed_at";
         try (Connection connection = DatabaseConfig.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setLong(1, registrationId);
             try (ResultSet resultSet = statement.executeQuery()) {
-                List<xxRegistrationStatusHistoryResponse> history = new ArrayList<>();
+                List<RegistrationStatusHistoryResponse> history = new ArrayList<>();
                 while (resultSet.next()) {
                     history.add(JdbcMapper.mapStatusHistory(resultSet));
                 }

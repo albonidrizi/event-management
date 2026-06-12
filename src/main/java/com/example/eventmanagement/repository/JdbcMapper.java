@@ -6,10 +6,10 @@ import java.sql.Timestamp;
 import java.time.LocalDateTime;
 
 import com.example.eventmanagement.dto.response.AvailableEventResponse;
-import com.example.eventmanagement.dto.response.xxAuditLogResponse;
+import com.example.eventmanagement.dto.response.AuditLogResponse;
 import com.example.eventmanagement.dto.response.EventParticipantResponse;
 import com.example.eventmanagement.dto.response.RegistrationResponse;
-import com.example.eventmanagement.dto.response.xxRegistrationStatusHistoryResponse;
+import com.example.eventmanagement.dto.response.RegistrationStatusHistoryResponse;
 import com.example.eventmanagement.dto.response.RegistrationSummaryResponse;
 import com.example.eventmanagement.model.Event;
 import com.example.eventmanagement.model.EventCategory;
@@ -128,8 +128,8 @@ final class JdbcMapper {
 
 
 
-    static xxRegistrationStatusHistoryResponse mapStatusHistory(ResultSet resultSet) throws SQLException {
-        xxRegistrationStatusHistoryResponse response = new xxRegistrationStatusHistoryResponse();
+    static RegistrationStatusHistoryResponse mapStatusHistory(ResultSet resultSet) throws SQLException {
+        RegistrationStatusHistoryResponse response = new RegistrationStatusHistoryResponse();
         response.setId(resultSet.getLong("id"));
         response.setRegistrationId(resultSet.getLong("registration_id"));
         response.setOldStatus(resultSet.getString("old_status"));
@@ -138,8 +138,8 @@ final class JdbcMapper {
         return response;
     }
 
-    static xxAuditLogResponse mapAuditLog(ResultSet resultSet) throws SQLException {
-        xxAuditLogResponse response = new xxAuditLogResponse();
+    static AuditLogResponse mapAuditLog(ResultSet resultSet) throws SQLException {
+        AuditLogResponse response = new AuditLogResponse();
         response.setId(resultSet.getLong("id"));
         response.setEntityName(resultSet.getString("entity_name"));
         response.setEntityId(resultSet.getLong("entity_id"));

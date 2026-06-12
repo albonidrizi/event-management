@@ -10,12 +10,12 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import com.example.eventmanagement.config.DatabaseConfig;
-import com.example.eventmanagement.dto.request.xxBulkRegistrationRequest;
+import com.example.eventmanagement.dto.request.BulkRegistrationRequest;
 import com.example.eventmanagement.dto.response.AvailableEventResponse;
 import com.example.eventmanagement.dto.response.EventParticipantResponse;
 import com.example.eventmanagement.dto.request.EventRequest;
 import com.example.eventmanagement.dto.response.EventResponse;
-import com.example.eventmanagement.dto.response.xxPageResponse;
+import com.example.eventmanagement.dto.response.PageResponse;
 import com.example.eventmanagement.dto.request.RegisterParticipantRequest;
 import com.example.eventmanagement.dto.response.RegistrationResponse;
 import com.example.eventmanagement.dto.response.RegistrationSummaryResponse;
@@ -33,7 +33,7 @@ import com.example.eventmanagement.repository.JdbcEventCategoryRepository;
 import com.example.eventmanagement.repository.JdbcEventRepository;
 import com.example.eventmanagement.repository.JdbcParticipantRepository;
 import com.example.eventmanagement.repository.JdbcRegistrationRepository;
-import com.example.eventmanagement.repository.xxJdbcAuditLogRepository;
+import com.example.eventmanagement.repository.JdbcAuditLogRepository;
 import com.example.eventmanagement.repository.Interface.AuditLogRepository;
 import com.example.eventmanagement.repository.Interface.ParticipantRepository;
 import com.example.eventmanagement.repository.Interface.RegistrationRepository;
@@ -53,7 +53,7 @@ public class EventServiceImpl implements EventService {
 
     public EventServiceImpl() {
         this(new JdbcEventRepository(), new JdbcEventCategoryRepository(),
-                new JdbcParticipantRepository(), new JdbcRegistrationRepository(), new xxJdbcAuditLogRepository());
+                new JdbcParticipantRepository(), new JdbcRegistrationRepository(), new JdbcAuditLogRepository());
     }
     public EventServiceImpl(EventRepository eventRepository,
                             EventCategoryRepository categoryRepository,
@@ -259,7 +259,7 @@ public class EventServiceImpl implements EventService {
 
 //     ROOM FOR EXTENSIONS
     @Override
-    public xxPageResponse<EventResponse> searchEvents(String search, String status, Long categoryId, int page, int size) {
+    public PageResponse<EventResponse> searchEvents(String search, String status, Long categoryId, int page, int size) {
         if (page < 1) {
             throw new BadRequestException("page must be greater than 0");
         }
@@ -276,11 +276,11 @@ public class EventServiceImpl implements EventService {
                 .map(DtoMapper::toEventResponse)
                 .collect(Collectors.toList());
         long total = eventRepository.countSearch(search, normalizedStatus, categoryId);
-        return new xxPageResponse<>(items, page, size, total);
+        return new PageResponse<>(items, page, size, total);
     }
 
     @Override
-    public List<RegistrationResponse> registerParticipantsBulk(Long eventId, xxBulkRegistrationRequest request) {
+    public List<RegistrationResponse> registerParticipantsBulk(Long eventId, BulkRegistrationRequest request) {
         if (request == null || request.getParticipantIds() == null || request.getParticipantIds().isEmpty()) {
             throw new BadRequestException("participantIds are required");
         }

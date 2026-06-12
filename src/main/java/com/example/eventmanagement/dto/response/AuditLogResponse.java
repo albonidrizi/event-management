@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
  * Tregon çfarë veprimi është bërë, mbi cilin objekt,
  * nga kush dhe në cilën kohë.
  */
-public class xxAuditLogResponse {
+public class AuditLogResponse {
 
     private Long id;
     private String entityName;

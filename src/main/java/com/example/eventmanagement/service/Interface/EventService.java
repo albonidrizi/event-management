@@ -4,10 +4,10 @@ import java.util.List;
 
 import com.example.eventmanagement.dto.response.AvailableEventResponse;
 import com.example.eventmanagement.dto.response.EventParticipantResponse;
-import com.example.eventmanagement.dto.request.xxBulkRegistrationRequest;
+import com.example.eventmanagement.dto.request.BulkRegistrationRequest;
 import com.example.eventmanagement.dto.request.EventRequest;
 import com.example.eventmanagement.dto.response.EventResponse;
-import com.example.eventmanagement.dto.response.xxPageResponse;
+import com.example.eventmanagement.dto.response.PageResponse;
 import com.example.eventmanagement.dto.request.RegisterParticipantRequest;
 import com.example.eventmanagement.dto.response.RegistrationResponse;
 import com.example.eventmanagement.dto.response.RegistrationSummaryResponse;
@@ -16,7 +16,7 @@ public interface EventService {
 
     List<EventResponse> getAllEvents(String status, Long categoryId);
 
-    xxPageResponse<EventResponse> searchEvents(String search, String status, Long categoryId, int page, int size);
+    PageResponse<EventResponse> searchEvents(String search, String status, Long categoryId, int page, int size);
 
     EventResponse getEventById(Long id);
 
@@ -28,7 +28,7 @@ public interface EventService {
 
     RegistrationResponse registerParticipant(Long eventId, RegisterParticipantRequest request);
 
-    List<RegistrationResponse> registerParticipantsBulk(Long eventId, xxBulkRegistrationRequest request);
+    List<RegistrationResponse> registerParticipantsBulk(Long eventId, BulkRegistrationRequest request);
 
     RegistrationResponse cancelRegistration(Long eventId, RegisterParticipantRequest request);
 
