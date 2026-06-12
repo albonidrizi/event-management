@@ -2,5 +2,9 @@ target/
 out/
 .idea/
 .gemini/settings.json
+.env
+.env.*
+!.env.example
 *.iml
+*.log
 .DS_Store

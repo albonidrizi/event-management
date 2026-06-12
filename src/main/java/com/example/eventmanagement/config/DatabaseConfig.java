@@ -10,7 +10,6 @@ public final class DatabaseConfig {
 
     private static final String DEFAULT_URL = "jdbc:mysql://localhost:3306/event_management?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true";
     private static final String DEFAULT_USERNAME = "root";
-    private static final String DEFAULT_PASSWORD = "REDACTED";
 
     private DatabaseConfig() {
     }
@@ -31,7 +30,7 @@ public final class DatabaseConfig {
         return DriverManager.getConnection(
                 getSetting("DB_URL", "event.db.url", DEFAULT_URL),
                 getSetting("DB_USERNAME", "event.db.username", DEFAULT_USERNAME),
-                getSetting("DB_PASSWORD", "event.db.password", DEFAULT_PASSWORD)
+                getRequiredSetting("DB_PASSWORD", "event.db.password")
         );
     }
 
@@ -51,5 +50,17 @@ public final class DatabaseConfig {
         }
 
         return defaultValue;
+    }
+
+    private static String getRequiredSetting(String environmentName, String systemPropertyName) {
+        String value = getSetting(environmentName, systemPropertyName, null);
+
+        if (value == null) {
+            throw new IllegalStateException(
+                    environmentName + " environment variable or " + systemPropertyName + " JVM property is required"
+            );
+        }
+
+        return value;
     }
 }
