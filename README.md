@@ -4,20 +4,24 @@ Java backend REST API for event registration and check-in management. The projec
 
 ## Stack
 
-- Java 11+
+- Java 17+
 - Jersey / JAX-RS
 - Apache Tomcat 9
 - JDBC
 - MySQL
 - Maven
 - JSON request/response bodies
+- Model Context Protocol server over stdio
 - No ORM
 
 ## Architecture
 
 ```text
-Resource -> Service interface -> Service implementation -> Repository interface -> JDBC implementation -> MySQL
+REST Resource -> Service -> Repository -> MySQL
+MCP Feature   -> Service -> Repository -> MySQL
 ```
+
+REST and MCP run as separate processes, but they reuse the same business logic, validation, transactions, repositories, and MySQL database.
 
 Packages:
 
@@ -26,6 +30,7 @@ config       JAX-RS, Jackson, database connection config
 model        Entity models and status enums
 dto          Request/response DTOs
 resource     REST endpoints
+mcp          MCP server, tools, resources, and resource templates
 service      Business logic, validation, transactions
 repository   JDBC SQL access
 exception    JSON error handling
@@ -86,13 +91,127 @@ It also includes extension tables for registration status history and audit logs
 mvn clean package
 ```
 
-WAR output:
+Outputs:
 
 ```text
 target/event-management-api.war
+target/event-management-mcp.jar
+target/event-management-mcp-http.jar
+```
+
+## MCP Server
+
+The project includes an executable Model Context Protocol server built with the official Java MCP SDK and the `stdio` transport.
+
+It exposes:
+
+- `32` tools for reading and changing event-management data
+- `7` static read-only resources
+- `8` parameterized resource templates
+- CRUD operations for categories, participants, events, and registrations
+- Registration, bulk registration, cancellation, check-in, reports, CSV export, status history, and audit logs
+
+MCP resources are read-only. MCP tools can read, create, update, and delete data.
+
+Two MCP transports are available:
+
+- `event-management-mcp.jar`: local stdio transport for Gemini CLI and similar clients
+- `event-management-mcp-http.jar`: Streamable HTTP transport for ChatGPT and remote MCP clients
+
+The stdio server is tested with Gemini CLI, Claude Code, and GitHub Copilot in VS Code.
+
+Build both the REST API and MCP server:
+
+```bash
+mvn clean package
+```
+
+Normally, an MCP client starts the server automatically using:
+
+```bash
+java -jar target/event-management-mcp.jar
+```
+
+### Connect Gemini CLI
+
+Register the MCP server from the project directory:
+
+```bash
+gemini mcp add --scope project --transport stdio --timeout 30000 event-management java -- -jar "C:\absolute\path\to\target\event-management-mcp.jar"
+```
+
+Verify the connection:
+
+```bash
+gemini mcp list
+```
+
+Expected status:
+
+```text
+event-management - Connected
+```
+
+Example prompts:
+
+```text
+List all active participants using event-management MCP.
+Create a category named Music using event-management MCP.
+Show the registration summary for event ID 1.
+```
+
+### Connect ChatGPT
+
+Start the Streamable HTTP server:
+
+```bash
+java -jar target/event-management-mcp-http.jar
+```
+
+It listens on:
+
+```text
+http://127.0.0.1:8090/mcp
+```
+
+Expose it temporarily over HTTPS:
+
+```bash
+ngrok http 8090
+```
+
+In ChatGPT, enable developer mode, create a custom app/connector, and use:
+
+```text
+https://your-ngrok-domain.ngrok.app/mcp
+```
+
+The local HTTP server has no authentication and should only be used with test data. A production deployment should use stable HTTPS and OAuth 2.1.
+
+### Connect Claude Code
+
+```bash
+claude mcp add --transport stdio --scope local event-management -- java -jar target/event-management-mcp.jar
+claude mcp list
+```
+
+### Connect GitHub Copilot
+
+The included `.vscode/mcp.json` configures the local stdio server. In VS Code, open Copilot Chat, select `Agent`, and enable `event-management` from the tools picker.
+
+Full MCP setup, client configuration, tools, and resources are documented in:
+
+```text
+MCP.md
 ```
 
 ## Run Locally
+
+REST and MCP do not require one shared process:
+
+- Run REST with Maven Cargo when testing HTTP endpoints.
+- Gemini CLI or another MCP client starts the MCP JAR when it needs MCP tools.
+- Both processes connect directly to the same MySQL database.
 
 With embedded Tomcat 9 through Maven Cargo:
 
@@ -115,6 +234,22 @@ Response:
   "status": "API is running"
 }
 ```
+
+MCP health prompt:
+
+```text
+Use event-management MCP to check the server health.
+```
+
+## Verification
+
+Run the automated tests:
+
+```bash
+mvn test
+```
+
+The integration tests verify MCP initialization over stdio and Streamable HTTP, all read tools and resources, parameterized resources, concurrent tool calls, database row counts, and clean shutdown after the stdio client disconnects.
 
 ## Deploy to Tomcat
 
