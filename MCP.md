@@ -62,7 +62,16 @@ Override the bind address or port with:
 ```text
 MCP_HTTP_HOST
 MCP_HTTP_PORT
+MCP_HTTP_BEARER_TOKEN
 ```
+
+The HTTP server is safe by default:
+
+- Localhost binding can run without authentication for local clients.
+- Setting `MCP_HTTP_BEARER_TOKEN` requires `Authorization: Bearer <token>` on every MCP request.
+- Non-localhost binding is rejected unless a Bearer token is configured.
+- `MCP_HTTP_ALLOW_INSECURE_REMOTE=true` bypasses that guard only for temporary demos with non-sensitive test data.
+- Requests containing an `Origin` header are rejected because this endpoint is designed for MCP clients, not browsers.
 
 ## Client Configuration
 
@@ -102,7 +111,7 @@ Then enable developer mode in ChatGPT and create a custom app/connector using:
 https://your-ngrok-domain.ngrok.app/mcp
 ```
 
-The local HTTP server has no authentication and is intended only for development against non-sensitive test data. Use OAuth 2.1 and a stable HTTPS deployment before exposing production data.
+For a temporary ChatGPT demo, the localhost server can be exposed through an HTTPS tunnel and must contain only non-sensitive test data. Bearer token mode is available for MCP clients that support custom request headers. Use OAuth 2.1, stable HTTPS, network restrictions, and a least-privilege database user before exposing production data.
 
 ## Connect Claude Code
 

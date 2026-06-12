@@ -1,6 +1,20 @@
 # Event Management API
 
-Java backend REST API for event registration and check-in management. The project is intentionally professional but still beginner-friendly: requests enter a JAX-RS resource, business rules live in services, SQL is isolated in JDBC repositories, and responses are JSON.
+[![CI](https://github.com/albonidrizi/Event-Management-API/actions/workflows/ci.yml/badge.svg)](https://github.com/albonidrizi/Event-Management-API/actions/workflows/ci.yml)
+[![Java 17](https://img.shields.io/badge/Java-17+-E76F00?logo=openjdk&logoColor=white)](https://openjdk.org/)
+[![MCP](https://img.shields.io/badge/Model_Context_Protocol-32_tools-1565C0)](MCP.md)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
+Event-management backend with two first-class interfaces: a JAX-RS REST API for applications and a Model Context Protocol server for AI clients. Both interfaces reuse the same validation, transactions, services, JDBC repositories, and MySQL data.
+
+## Why This Project Stands Out
+
+- One domain exposed through REST, local MCP stdio, and remote MCP Streamable HTTP.
+- `32` MCP tools, `7` resources, and `8` parameterized resource templates.
+- Real business workflows: capacity checks, transactional bulk registration, cancellation, check-in, audit logs, status history, pagination, reporting, and CSV export.
+- No ORM: SQL, joins, aggregations, transactions, and repository boundaries are explicit.
+- Reproducible setup with Docker Compose, Maven Wrapper, seeded MySQL, CI, and integration tests with a `60%` line-coverage gate.
+- Safe-by-default configuration: no committed database password and guarded remote MCP binding.
 
 ## Stack
 
@@ -16,9 +30,14 @@ Java backend REST API for event registration and check-in management. The projec
 
 ## Architecture
 
-```text
-REST Resource -> Service -> Repository -> MySQL
-MCP Feature   -> Service -> Repository -> MySQL
+```mermaid
+flowchart LR
+    App["REST clients"] --> REST["JAX-RS resources"]
+    AI["Gemini / Claude / Copilot / ChatGPT"] --> MCP["MCP stdio or HTTP"]
+    REST --> Service["Shared services and business rules"]
+    MCP --> Service
+    Service --> Repo["JDBC repositories"]
+    Repo --> DB[("MySQL")]
 ```
 
 REST and MCP run as separate processes, but they reuse the same business logic, validation, transactions, repositories, and MySQL database.
@@ -45,14 +64,38 @@ exception    JSON error handling
 - Check-in flow
 - Registration summary reports
 
+## Quick Start With Docker
+
+Requirements: Docker Desktop and Git.
+
+```bash
+cp .env.example .env
+# Replace every placeholder in .env, then:
+docker compose up --build
+```
+
+Verify the REST API:
+
+```text
+GET http://localhost:8081/event-management-api/api/events/health
+```
+
+Run the optional protected MCP HTTP container too:
+
+```bash
+docker compose --profile mcp-http up --build
+```
+
+The MCP endpoint is `http://localhost:8090/mcp` and requires the Bearer token configured in `.env`.
+
 ## Database Setup
 
-Default connection:
+Database URL and username have local defaults. The password is intentionally required and must be supplied outside Git:
 
 ```text
 DB_URL=jdbc:mysql://localhost:3306/event_management?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
 DB_USERNAME=root
-DB_PASSWORD=
+DB_PASSWORD=your-local-password
 ```
 
 You can override these with environment variables or JVM system properties:
@@ -88,7 +131,7 @@ It also includes extension tables for registration status history and audit logs
 ## Build
 
 ```bash
-mvn clean package
+./mvnw clean package
 ```
 
 Outputs:
@@ -123,7 +166,7 @@ The stdio server is tested with Gemini CLI, Claude Code, and GitHub Copilot in V
 Build both the REST API and MCP server:
 
 ```bash
-mvn clean package
+./mvnw clean package
 ```
 
 Normally, an MCP client starts the server automatically using:
@@ -186,7 +229,7 @@ In ChatGPT, enable developer mode, create a custom app/connector, and use:
 https://your-ngrok-domain.ngrok.app/mcp
 ```
 
-The local HTTP server has no authentication and should only be used with test data. A production deployment should use stable HTTPS and OAuth 2.1.
+Localhost mode can run without authentication. Set `MCP_HTTP_BEARER_TOKEN` to protect compatible clients. The server refuses to bind outside localhost without a token unless `MCP_HTTP_ALLOW_INSECURE_REMOTE=true` is explicitly set for a temporary test-data demo. A production deployment should use stable HTTPS and OAuth 2.1.
 
 ### Connect Claude Code
 
@@ -216,7 +259,7 @@ REST and MCP do not require one shared process:
 With embedded Tomcat 9 through Maven Cargo:
 
 ```bash
-mvn package cargo:run
+./mvnw package cargo:run
 ```
 
 The project is configured for port `8081`.
@@ -246,10 +289,16 @@ Use event-management MCP to check the server health.
 Run the automated tests:
 
 ```bash
-mvn test
+./mvnw verify
 ```
 
-The integration tests verify MCP initialization over stdio and Streamable HTTP, all read tools and resources, parameterized resources, concurrent tool calls, database row counts, and clean shutdown after the stdio client disconnects.
+The integration tests verify MCP initialization over stdio and Streamable HTTP, Bearer token protection, complete write lifecycles, all read tools and resources, parameterized resources, concurrent tool calls, database row counts, and clean shutdown after the stdio client disconnects. CI runs the same verification against a real MySQL service, enforces at least `60%` line coverage, and publishes the JaCoCo report as an artifact.
+
+For a quick REST walkthrough after startup:
+
+```powershell
+./scripts/demo-rest.ps1
+```
 
 ## Deploy to Tomcat
 
@@ -467,3 +516,11 @@ src/main/resources/api-examples.http
 ```
 
 or import the same URLs manually in Postman or Charles.
+
+## Project Documents
+
+- [MCP.md](MCP.md): transports, clients, capabilities, and security settings
+- [BUSINESS_DESIGN.md](BUSINESS_DESIGN.md): endpoint-by-endpoint business rules
+- [CONTRIBUTING.md](CONTRIBUTING.md): contributor setup and workflow
+- [SECURITY.md](SECURITY.md): security policy and deployment boundaries
+- [docs/PUBLICATION_CHECKLIST.md](docs/PUBLICATION_CHECKLIST.md): final private-to-public release checklist
