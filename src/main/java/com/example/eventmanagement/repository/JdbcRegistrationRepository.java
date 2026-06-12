@@ -183,11 +183,23 @@ public class JdbcRegistrationRepository implements RegistrationRepository {
 
     @Override
     public boolean deleteById(Long id) {
-        String sql = "DELETE FROM event_registration WHERE id = ?";
-        try (Connection connection = DatabaseConfig.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setLong(1, id);
-            return statement.executeUpdate() > 0;
+        String historySql = "DELETE FROM registration_status_history WHERE registration_id = ?";
+        String registrationSql = "DELETE FROM event_registration WHERE id = ?";
+        try (Connection connection = DatabaseConfig.getConnection()) {
+            connection.setAutoCommit(false);
+            try (PreparedStatement historyStatement = connection.prepareStatement(historySql);
+                 PreparedStatement registrationStatement = connection.prepareStatement(registrationSql)) {
+                historyStatement.setLong(1, id);
+                historyStatement.executeUpdate();
+
+                registrationStatement.setLong(1, id);
+                boolean deleted = registrationStatement.executeUpdate() > 0;
+                connection.commit();
+                return deleted;
+            } catch (SQLException e) {
+                connection.rollback();
+                throw e;
+            }
         } catch (SQLException e) {
             throw new DatabaseException("Could not delete registration", e);
         }
