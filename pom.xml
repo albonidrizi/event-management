@@ -31,13 +31,16 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
         <!-- Versioni i Java që përdoret për compile -->
-        <maven.compiler.release>11</maven.compiler.release>
+        <maven.compiler.release>17</maven.compiler.release>
 
         <!-- Versioni i Jersey që përdoret në dependencies -->
         <jersey.version>2.41</jersey.version>
 
         <!-- Versioni i Jackson që përdoret për JSON -->
         <jackson.version>2.17.2</jackson.version>
+        <mcp.version>2.0.0</mcp.version>
+        <junit.version>5.11.4</junit.version>
+        <slf4j.version>2.0.16</slf4j.version>
     </properties>
 
     <!-- Këtu vendosen libraritë që projekti ka nevojë -->
@@ -86,6 +89,32 @@
 
             <!-- provided do të thotë: mos e fut në WAR, sepse serveri e ka vetë -->
             <scope>provided</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>io.modelcontextprotocol.sdk</groupId>
+            <artifactId>mcp-core</artifactId>
+            <version>${mcp.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>io.modelcontextprotocol.sdk</groupId>
+            <artifactId>mcp-json-jackson2</artifactId>
+            <version>${mcp.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-nop</artifactId>
+            <version>${slf4j.version}</version>
+            <scope>runtime</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>${junit.version}</version>
+            <scope>test</scope>
         </dependency>
     </dependencies>
 
@@ -172,6 +201,7 @@
                     </deployables>
                 </configuration>
             </plugin>
+
         </plugins>
     </build>
 </project>
