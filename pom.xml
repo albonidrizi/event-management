@@ -41,6 +41,7 @@
         <mcp.version>2.0.0</mcp.version>
         <junit.version>5.11.4</junit.version>
         <slf4j.version>2.0.16</slf4j.version>
+        <tomcat.embed.version>11.0.22</tomcat.embed.version>
     </properties>
 
     <!-- Këtu vendosen libraritë që projekti ka nevojë -->
@@ -108,6 +109,12 @@
             <artifactId>slf4j-nop</artifactId>
             <version>${slf4j.version}</version>
             <scope>runtime</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>org.apache.tomcat.embed</groupId>
+            <artifactId>tomcat-embed-core</artifactId>
+            <version>${tomcat.embed.version}</version>
         </dependency>
 
         <dependency>
@@ -226,119 +233,24 @@
                             <goal>single</goal>
                         </goals>
                     </execution>
+                    <execution>
+                        <id>build-mcp-http-server</id>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>single</goal>
+                        </goals>
+                        <configuration>
+                            <archive>
+                                <manifest>
+                                    <mainClass>com.example.eventmanagement.mcp.EventManagementMcpHttpServer</mainClass>
+                                </manifest>
+                            </archive>
+                            <finalName>event-management-mcp-http</finalName>
+                        </configuration>
+                    </execution>
                 </executions>
             </plugin>
 
         </plugins>
     </build>
 </project>
-
-<!--<project xmlns="http://maven.apache.org/POM/4.0.0"-->
-<!--         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"-->
-<!--         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">-->
-<!--    <modelVersion>4.0.0</modelVersion>-->
-
-<!--    <groupId>com.example</groupId>-->
-<!--    <artifactId>event-management-api</artifactId>-->
-<!--    <version>1.0.0</version>-->
-<!--    <packaging>war</packaging>-->
-
-<!--    <name>Event Management API</name>-->
-<!--    <description>Beginner-friendly JAX-RS backend API for managing events</description>-->
-
-<!--    <properties>-->
-<!--        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>-->
-<!--        <maven.compiler.release>11</maven.compiler.release>-->
-<!--        <jersey.version>2.41</jersey.version>-->
-<!--        <jackson.version>2.17.2</jackson.version>-->
-<!--    </properties>-->
-
-<!--    <dependencies>-->
-<!--        <dependency>-->
-<!--            <groupId>org.glassfish.jersey.containers</groupId>-->
-<!--            <artifactId>jersey-container-servlet-core</artifactId>-->
-<!--            <version>${jersey.version}</version>-->
-<!--        </dependency>-->
-
-<!--        <dependency>-->
-<!--            <groupId>org.glassfish.jersey.inject</groupId>-->
-<!--            <artifactId>jersey-hk2</artifactId>-->
-<!--            <version>${jersey.version}</version>-->
-<!--        </dependency>-->
-
-<!--        <dependency>-->
-<!--            <groupId>org.glassfish.jersey.media</groupId>-->
-<!--            <artifactId>jersey-media-json-jackson</artifactId>-->
-<!--            <version>${jersey.version}</version>-->
-<!--        </dependency>-->
-
-<!--        <dependency>-->
-<!--            <groupId>com.fasterxml.jackson.datatype</groupId>-->
-<!--            <artifactId>jackson-datatype-jsr310</artifactId>-->
-<!--            <version>${jackson.version}</version>-->
-<!--        </dependency>-->
-
-<!--        <dependency>-->
-<!--            <groupId>com.mysql</groupId>-->
-<!--            <artifactId>mysql-connector-j</artifactId>-->
-<!--            <version>8.4.0</version>-->
-<!--        </dependency>-->
-
-<!--        <dependency>-->
-<!--            <groupId>javax.servlet</groupId>-->
-<!--            <artifactId>javax.servlet-api</artifactId>-->
-<!--            <version>4.0.1</version>-->
-<!--            <scope>provided</scope>-->
-<!--        </dependency>-->
-<!--    </dependencies>-->
-
-<!--    <build>-->
-<!--        <finalName>event-management-api</finalName>-->
-<!--        <plugins>-->
-<!--            <plugin>-->
-<!--                <groupId>org.apache.maven.plugins</groupId>-->
-<!--                <artifactId>maven-compiler-plugin</artifactId>-->
-<!--                <version>3.13.0</version>-->
-<!--                <configuration>-->
-<!--                    <release>${maven.compiler.release}</release>-->
-<!--                </configuration>-->
-<!--            </plugin>-->
-
-<!--            <plugin>-->
-<!--                <groupId>org.apache.maven.plugins</groupId>-->
-<!--                <artifactId>maven-war-plugin</artifactId>-->
-<!--                <version>3.4.0</version>-->
-<!--                <configuration>-->
-<!--                    <failOnMissingWebXml>false</failOnMissingWebXml>-->
-<!--                </configuration>-->
-<!--            </plugin>-->
-
-<!--            <plugin>-->
-<!--                <groupId>org.codehaus.cargo</groupId>-->
-<!--                <artifactId>cargo-maven3-plugin</artifactId>-->
-<!--                <version>1.10.15</version>-->
-<!--                <configuration>-->
-<!--                    <container>-->
-<!--                        <containerId>tomcat9x</containerId>-->
-<!--                        <type>embedded</type>-->
-<!--                    </container>-->
-<!--                    <configuration>-->
-<!--                        <type>standalone</type>-->
-<!--                        <properties>-->
-<!--                            <cargo.servlet.port>8081</cargo.servlet.port>-->
-<!--                        </properties>-->
-<!--                    </configuration>-->
-<!--                    <deployables>-->
-<!--                        <deployable>-->
-<!--                            <location>${project.build.directory}/${project.build.finalName}.war</location>-->
-<!--                            <type>war</type>-->
-<!--                            <properties>-->
-<!--                                <context>event-management-api</context>-->
-<!--                            </properties>-->
-<!--                        </deployable>-->
-<!--                    </deployables>-->
-<!--                </configuration>-->
-<!--            </plugin>-->
-<!--        </plugins>-->
-<!--    </build>-->
-<!--</project>-->

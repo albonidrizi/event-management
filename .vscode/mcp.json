@@ -1,0 +1,13 @@
+{
+  "servers": {
+    "event-management": {
+      "type": "stdio",
+      "command": "java",
+      "args": [
+        "-jar",
+        "${workspaceFolder}/target/event-management-mcp.jar"
+      ],
+      "cwd": "${workspaceFolder}"
+    }
+  }
+}
