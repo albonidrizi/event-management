@@ -60,80 +60,12 @@ public class RegistrationResource {
         return Response.noContent().build();
     }
 
-
-    // LOGICAL ENDPOINTS + BUSINESS DESIGN
-
-    /**
-     * REST endpoint që bën check-in një participant përmes
-     * ID-së së registration-it.
-     *
-     * Në Postman thirret me:
-     * POST /api/registrations/{id}/check-in
-     *
-     * Shembull:
-     * POST /api/registrations/1/check-in
-     *
-     * Vlera {id} përfaqëson registrationId, jo eventId
-     * dhe jo participantId.
-     *
-     * Resource ia delegon operacionin RegistrationService.
-     * Service kontrollon nëse:
-     * - registration ekziston
-     * - statusi është REGISTERED
-     * - registration nuk është CANCELLED
-     * - participant-i nuk ka bërë check-in më parë
-     *
-     * Nëse kontrollet kalojnë, statusi ndryshohet:
-     * REGISTERED -> ATTENDED
-     *
-     * Ndryshimi ruhet gjithashtu në status history dhe audit log.
-     * Operacioni përdor transaction, prandaj të gjitha ndryshimet
-     * ruhen së bashku ose anulohen me rollback.
-     *
-     * Nëse ka sukses, kthen RegistrationResponse të përditësuar.
-     * Nëse registration nuk ekziston, kthen 404 Not Found.
-     * Nëse është CANCELLED ose ATTENDED, kthen 409 Conflict.
-     *
-     * @param id ID e registration-it që do të bëjë check-in
-     * @return registration me statusin ATTENDED
-     */
     @POST
     @Path("/{id}/check-in")
     public RegistrationResponse checkIn(@PathParam("id") Long id) {
         return registrationService.checkIn(id);
     }
 
-
-
-
-    // ROOM FOR EXTENSIONS
-    /**
-     * REST endpoint që kthen historinë e ndryshimeve të statusit
-     * për një registration të caktuar.
-     *
-     * Në Postman thirret me:
-     * GET /api/registrations/{id}/status-history
-     *
-     * Shembull:
-     * GET /api/registrations/1/status-history
-     *
-     * Vlera {id} merret nga URL përmes @PathParam("id")
-     * dhe përfaqëson ID-në e registration-it.
-     *
-     * Resource nuk komunikon direkt me databazën.
-     * Ai ia delegon kërkesën RegistrationService.
-     *
-     * Nëse registration ekziston, kthehet lista e ndryshimeve:
-     * null -> REGISTERED
-     * REGISTERED -> ATTENDED
-     *
-     * Nëse registration nuk ekziston, service kthen
-     * 404 Not Found.
-     *
-     * @param id ID e registration-it nga URL
-     * @return lista me historinë e ndryshimeve të statusit
-     */
-//    1. getStatusHistory() — Add Status History
     @GET
     @Path("/{id}/status-history")
     public List<RegistrationStatusHistoryResponse> getStatusHistory(@PathParam("id") Long id) {

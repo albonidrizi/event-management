@@ -206,8 +206,6 @@ public class JdbcRegistrationRepository implements RegistrationRepository {
     }
 
 
-//     ROOM FOR EXTENSIONS
-
     /**
      * addStatusHistory() = shkruan një ndryshim të ri statusi në databazë.
      *

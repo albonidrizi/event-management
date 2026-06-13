@@ -1,7 +1,7 @@
 target/
 out/
 .idea/
-.gemini/settings.json
+.gemini/
 .env
 .env.*
 !.env.example

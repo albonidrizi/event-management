@@ -132,7 +132,6 @@ public class RegistrationServiceImpl implements RegistrationService {
         }
     }
 
-//  LOGICAL ENDPOINTS + BUSINESS DESIGN
     @Override
     public RegistrationResponse checkIn(Long registrationId) {
         try (Connection connection = DatabaseConfig.getConnection()) {
@@ -160,8 +159,6 @@ public class RegistrationServiceImpl implements RegistrationService {
             throw new DatabaseException("Could not check in participant", e);
         }
     }
-
-//  ROOM FOR EXTENSIONS
 
     @Override
     public List<RegistrationStatusHistoryResponse> getStatusHistory(Long registrationId) {

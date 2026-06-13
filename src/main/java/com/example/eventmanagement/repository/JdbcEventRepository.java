@@ -323,8 +323,6 @@ public class JdbcEventRepository implements EventRepository {
 
 
 
-//     ROOM FOR EXTENSIONS
-
     /**
      * Kërkon eventet duke përdorur search, status dhe categoryId.
      *

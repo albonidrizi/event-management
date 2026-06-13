@@ -523,4 +523,3 @@ or import the same URLs manually in Postman or Charles.
 - [BUSINESS_DESIGN.md](BUSINESS_DESIGN.md): endpoint-by-endpoint business rules
 - [CONTRIBUTING.md](CONTRIBUTING.md): contributor setup and workflow
 - [SECURITY.md](SECURITY.md): security policy and deployment boundaries
-- [docs/PUBLICATION_CHECKLIST.md](docs/PUBLICATION_CHECKLIST.md): final private-to-public release checklist

@@ -119,7 +119,6 @@ public class EventServiceImpl implements EventService {
 
 
 
-//    LOGICAL ENDPOINTS + BUSINESS DESIGN
     @Override
     public RegistrationResponse registerParticipant(Long eventId, RegisterParticipantRequest request) {
         if (request == null || request.getParticipantId() == null) {
@@ -257,7 +256,6 @@ public class EventServiceImpl implements EventService {
 
 
 
-//     ROOM FOR EXTENSIONS
     @Override
     public PageResponse<EventResponse> searchEvents(String search, String status, Long categoryId, int page, int size) {
         if (page < 1) {
@@ -302,7 +300,6 @@ public class EventServiceImpl implements EventService {
                     throw new ConflictException("Not enough remaining capacity for bulk registration");
                 }
 
-// Nga ketu tregoja
                 List<RegistrationResponse> responses = new ArrayList<>();
                 Set<Long> uniqueParticipantIds = request.getParticipantIds().stream().collect(Collectors.toSet());
                 if (uniqueParticipantIds.size() != request.getParticipantIds().size()) {
