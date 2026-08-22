@@ -7,7 +7,7 @@ RUN mvn --batch-mode --no-transfer-progress dependency:go-offline
 COPY src src
 RUN mvn --batch-mode --no-transfer-progress -DskipTests clean package
 
-FROM tomcat:9.0-jdk17-temurin AS rest-api
+FROM tomcat:10.0-jdk17-temurin AS rest-api
 
 RUN rm -rf /usr/local/tomcat/webapps/*
 COPY --from=build /workspace/target/event-management-api.war /usr/local/tomcat/webapps/event-management-api.war
