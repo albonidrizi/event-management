@@ -15,7 +15,7 @@ COPY --from=build /workspace/target/event-management-api.war /usr/local/tomcat/w
 EXPOSE 8080
 CMD ["catalina.sh", "run"]
 
-FROM eclipse-temurin:17-jre AS mcp-http
+FROM eclipse-temurin:24-jre AS mcp-http
 
 WORKDIR /app
 COPY --from=build /workspace/target/event-management-mcp-http.jar /app/event-management-mcp-http.jar
